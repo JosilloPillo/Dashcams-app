@@ -216,6 +216,53 @@ class MainActivity : AppCompatActivity(),
 
     private val resetSaveButton = Runnable { binding.btnSave.setText(R.string.save) }
 
+    /**
+     * Punto rojo del REC: se enciende y apaga cada medio segundo. Antes iba con el reloj de 1 s de
+     * la pantalla y, al coincidir los tiempos, se quedaba fijo (encendido o apagado).
+     */
+    private var blinking = false
+    private val blink = object : Runnable {
+        override fun run() {
+            if (!blinking) return
+            binding.recDot.visibility = if (binding.recDot.visibility == View.VISIBLE) View.INVISIBLE else View.VISIBLE
+            ui.postDelayed(this, 500L)
+        }
+    }
+
+    /** Fuerza G en pantalla (debajo de la marca), cuando está activada; en el vídeo va aparte. */
+    private val gTick = object : Runnable {
+        override fun run() {
+            updateGForce()
+            if (binding.gForceText.isVisible) ui.postDelayed(this, 150L)
+        }
+    }
+
+    private fun updateGForce() {
+        if (!::dashcam.isInitialized) return
+        val show = Telemetry.showGForce && dashcam.isLoopRunning
+        val wasShown = binding.gForceText.isVisible
+        binding.gForceText.isVisible = show
+        if (!show) return
+        val impact = System.currentTimeMillis() - Telemetry.impactAt < 4_000L
+        val g = if (impact) Telemetry.impactG else Telemetry.gForce
+        val value = String.format(Locale.getDefault(), "%.1f G", g)
+        binding.gForceText.text = if (impact) Telemetry.impactLabel + "  " + value else value
+        binding.gForceText.setTextColor(
+            ContextCompat.getColor(
+                this,
+                when {
+                    impact || g >= 1f -> R.color.rojo_rec
+                    g >= 0.5f -> R.color.amarillo
+                    else -> android.R.color.white
+                }
+            )
+        )
+        if (!wasShown) {
+            ui.removeCallbacks(gTick)
+            ui.postDelayed(gTick, 150L)
+        }
+    }
+
     private val hideSavedChip = Runnable {
         binding.savedChip.animate()
             .alpha(0f)
@@ -276,7 +323,6 @@ class MainActivity : AppCompatActivity(),
         Telemetry.showSpeed = prefs.getBoolean(KEY_OVERLAY_SPEED, true)
         Telemetry.showCoords = prefs.getBoolean(KEY_OVERLAY_COORDS, true)
         Telemetry.showGForce = prefs.getBoolean(KEY_OVERLAY_G, false)
-        binding.brandBox.isVisible = !Telemetry.showGForce
         applyPreviewScale()
         beepId = soundPool.load(this, R.raw.guardado, 1)
 
@@ -821,7 +867,7 @@ class MainActivity : AppCompatActivity(),
             if (on == Telemetry.showGForce) return@setOnCheckedChangeListener
             Telemetry.showGForce = on
             prefs.edit().putBoolean(KEY_OVERLAY_G, on).apply()
-            binding.brandBox.isVisible = !on
+            updateGForce()
             syncImpact()
             refreshSettings(s)
         }
@@ -1666,8 +1712,18 @@ class MainActivity : AppCompatActivity(),
         if (!::dashcam.isInitialized) return
         binding.insideFrame.isVisible = dashcam.bothActive
         val recording = dashcam.isLoopRunning
-        val blinkOn = (System.currentTimeMillis() / 500L) % 2L == 0L
-        binding.recDot.visibility = if (recording && blinkOn) View.VISIBLE else View.INVISIBLE
+        // El punto rojo parpadea con su propio reloj (blink); aquí solo se arranca o se apaga
+        if (recording) {
+            if (!blinking) {
+                blinking = true
+                ui.post(blink)
+            }
+        } else {
+            blinking = false
+            ui.removeCallbacks(blink)
+            binding.recDot.visibility = View.INVISIBLE
+        }
+        updateGForce()
 
         val savedCount = storage.savedClips().size
         val freeGb = storage.freeBytes() / (1024f * 1024f * 1024f)
