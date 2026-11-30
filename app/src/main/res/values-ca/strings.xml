@@ -416,4 +416,22 @@
     <string name="share_app_text">Converteix el teu mòbil vell en una dashcam amb l\'app gratuïta de Dashcams España: %s</string>
     <string name="storage_saved">Desats %s</string>
     <string name="storage_free">%s lliures</string>
+    <string name="phrase_custom">Escriure la meva frase…</string>
+    <string name="phrase_custom_set">La meva frase: «%1$s»</string>
+    <string name="phrase_custom_title">La teva frase per desar</string>
+    <string name="phrase_custom_text">De 2 a 4 paraules, poc habituals en una conversa normal. Es reconeix en castellà.</string>
+    <string name="phrase_custom_hint">Per exemple: guarda el momento</string>
+    <string name="phrase_custom_save">Desa</string>
+    <string name="phrase_custom_saved">Frase desada: «%1$s». Prova-la amb «Provar la frase».</string>
+    <string name="phrase_err_short">Fes servir almenys dues paraules: una sola saltaria amb qualsevol conversa.</string>
+    <string name="phrase_err_long">Com a molt quatre paraules.</string>
+    <string name="phrase_err_common">Són paraules molt habituals: saltaria sense voler. Prova amb alguna cosa menys comuna.</string>
+    <string name="phrase_err_unknown">El reconeixedor no coneix: %1$s. Prova amb altres paraules.</string>
+    <string name="voice_test">Provar la frase</string>
+    <string name="voice_test_say">Digues ara, sola i amb claredat:
+«%1$s»</string>
+    <string name="voice_test_nothing">No he sentit res. Torna-ho a provar en un lloc més tranquil.</string>
+    <string name="voice_test_ok">✓ Reconeguda: «%1$s». Així es desarà el clip.</string>
+    <string name="voice_test_wrong">He entès «%1$s». Prova a dir-la més clara o tria una altra frase.</string>
+    <string name="voice_test_no_model">Activa primer «Desar el clip amb la veu» per descarregar la veu.</string>
 </resources>

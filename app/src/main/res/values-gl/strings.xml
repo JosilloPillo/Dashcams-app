@@ -416,4 +416,22 @@
     <string name="share_app_text">Converte o teu móbil vello nunha dashcam coa app gratuíta de Dashcams España: %s</string>
     <string name="storage_saved">Gardados %s</string>
     <string name="storage_free">%s libres</string>
+    <string name="phrase_custom">Escribir a miña frase…</string>
+    <string name="phrase_custom_set">A miña frase: «%1$s»</string>
+    <string name="phrase_custom_title">A túa frase para gardar</string>
+    <string name="phrase_custom_text">De 2 a 4 palabras, pouco habituais nunha conversa normal. Recoñécese en castelán.</string>
+    <string name="phrase_custom_hint">Por exemplo: guarda el momento</string>
+    <string name="phrase_custom_save">Gardar</string>
+    <string name="phrase_custom_saved">Frase gardada: «%1$s». Próbaa con «Probar a frase».</string>
+    <string name="phrase_err_short">Usa polo menos dúas palabras: unha soa saltaría con calquera conversa.</string>
+    <string name="phrase_err_long">Como moito catro palabras.</string>
+    <string name="phrase_err_common">Son palabras moi habituais: saltaría sen querer. Proba con algo menos común.</string>
+    <string name="phrase_err_unknown">O recoñecedor non coñece: %1$s. Proba con outras palabras.</string>
+    <string name="voice_test">Probar a frase</string>
+    <string name="voice_test_say">Di agora, soa e con claridade:
+«%1$s»</string>
+    <string name="voice_test_nothing">Non oín nada. Proba outra vez nun sitio máis tranquilo.</string>
+    <string name="voice_test_ok">✓ Recoñecida: «%1$s». Así gardarase o clip.</string>
+    <string name="voice_test_wrong">Entendín «%1$s». Proba a dicila máis clara ou escolle outra frase.</string>
+    <string name="voice_test_no_model">Activa primeiro «Gardar o clip coa voz» para descargar a voz.</string>
 </resources>

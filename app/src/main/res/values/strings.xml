@@ -417,4 +417,22 @@
     <string name="share_app_text">Convierte tu móvil viejo en una dashcam con la app gratis de Dashcams España: %s</string>
     <string name="storage_saved">Guardados %s</string>
     <string name="storage_free">%s libres</string>
+    <string name="phrase_custom">Escribir mi propia frase…</string>
+    <string name="phrase_custom_set">Mi frase: «%1$s»</string>
+    <string name="phrase_custom_title">Tu frase para guardar</string>
+    <string name="phrase_custom_text">De 2 a 4 palabras, poco habituales en una conversación normal. Se reconoce en castellano.</string>
+    <string name="phrase_custom_hint">Por ejemplo: guarda el momento</string>
+    <string name="phrase_custom_save">Guardar</string>
+    <string name="phrase_custom_saved">Frase guardada: «%1$s». Pruébala con «Probar la frase».</string>
+    <string name="phrase_err_short">Usa al menos dos palabras: una sola saltaría con cualquier conversación.</string>
+    <string name="phrase_err_long">Como mucho cuatro palabras.</string>
+    <string name="phrase_err_common">Son palabras muy habituales: saltaría sin querer. Prueba con algo menos común.</string>
+    <string name="phrase_err_unknown">El reconocedor no conoce: %1$s. Prueba con otras palabras.</string>
+    <string name="voice_test">Probar la frase</string>
+    <string name="voice_test_say">Di ahora, sola y con claridad:
+«%1$s»</string>
+    <string name="voice_test_nothing">No he oído nada. Prueba otra vez en un sitio más tranquilo.</string>
+    <string name="voice_test_ok">✓ Reconocida: «%1$s». Así se guardará el clip.</string>
+    <string name="voice_test_wrong">He entendido «%1$s». Prueba a decirla más clara o elige otra frase.</string>
+    <string name="voice_test_no_model">Activa primero «Guardar el clip con la voz» para descargar la voz.</string>
 </resources>

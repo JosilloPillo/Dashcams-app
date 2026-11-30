@@ -126,7 +126,7 @@ class VoiceCommand(private val context: Context, private val listener: Listener)
     /** Empieza a escuchar (si el modelo está descargado). Se puede llamar varias veces. */
     fun start() {
         wanted = true
-        if (service != null || loading || failed || !isModelReady) return
+        if (testing || service != null || loading || failed || !isModelReady) return
         loading = true
         thread(name = "carga-voz") {
             try {
@@ -214,7 +214,7 @@ class VoiceCommand(private val context: Context, private val listener: Listener)
         }
         val heard = normalize(text).split(Regex("\\s+")).filter { it.isNotBlank() }
         if (heard.isEmpty() || heard.contains("[unk]")) return
-        if (heard.joinToString(" ") != normalize(phrase.text)) return
+        if (heard.joinToString(" ") != normalize(phraseText)) return
         val now = System.currentTimeMillis()
         if (now - lastTrigger < DEBOUNCE_MS) return
         lastTrigger = now
@@ -243,6 +243,107 @@ class VoiceCommand(private val context: Context, private val listener: Listener)
         }
     }
 
+    /** Frase escrita por el usuario, limpia: minúsculas, sin signos y con un espacio entre palabras. */
+    fun cleanPhrase(raw: String): String =
+        raw.lowercase().replace(Regex("[^\\p{L}\\s]"), " ").trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+            .joinToString(" ")
+
+    /**
+     * Palabras de [phrase] que el reconocedor no conoce (no saltaría nunca con ellas).
+     * null si no se puede comprobar (modelo sin descargar o sin lista de palabras).
+     */
+    fun unknownWords(phrase: String): List<String>? {
+        val list = File(modelDir, "graph/words.txt")
+        if (!list.exists()) return null
+        val wanted = phrase.split(' ').filter { it.isNotBlank() }.toMutableSet()
+        val found = mutableSetOf<String>()
+        try {
+            list.forEachLine { line ->
+                val word = line.substringBefore(' ')
+                if (word in wanted) found += word
+            }
+        } catch (e: Exception) {
+            return null
+        }
+        return wanted.filter { it !in found }
+    }
+
+    /** Mientras se prueba una frase, la escucha normal no se pone en marcha. */
+    @Volatile private var testing = false
+
+    /**
+     * Prueba: escucha unos segundos sin restringir a la frase y devuelve lo que ha entendido
+     * (o null si no ha oído nada). Sirve para comprobar que el móvil reconoce bien la frase.
+     */
+    fun listenOnce(seconds: Int, onDone: (String?) -> Unit) {
+        if (testing || !isModelReady) {
+            onDone(null)
+            return
+        }
+        val resume = wanted
+        stop()
+        testing = true
+        thread(name = "prueba-voz") {
+            val m = try {
+                model ?: Model(modelDir.absolutePath).also { model = it }
+            } catch (e: Throwable) {
+                null
+            }
+            val rec = try {
+                m?.let { Recognizer(it, SAMPLE_RATE) }
+            } catch (e: Throwable) {
+                null
+            }
+            main.post {
+                if (rec == null) {
+                    testing = false
+                    onDone(null)
+                    if (resume) start()
+                    return@post
+                }
+                var finished = false
+                var svc: SpeechService? = null
+                fun finish(text: String?) {
+                    if (finished) return
+                    finished = true
+                    try {
+                        svc?.stop()
+                        svc?.shutdown()
+                    } catch (e: Exception) {
+                    }
+                    rec.close()
+                    testing = false
+                    onDone(text?.takeIf { it.isNotBlank() })
+                    if (resume) start()
+                }
+                fun text(h: String?) = try {
+                    JSONObject(h ?: "").optString("text")
+                } catch (e: Exception) {
+                    ""
+                }
+                try {
+                    svc = SpeechService(rec, SAMPLE_RATE)
+                    svc?.startListening(object : RecognitionListener {
+                        override fun onPartialResult(hypothesis: String?) {}
+                        override fun onResult(hypothesis: String?) {
+                            val t = text(hypothesis)
+                            if (t.isNotBlank()) finish(t)
+                        }
+                        override fun onFinalResult(hypothesis: String?) = finish(text(hypothesis))
+                        override fun onError(exception: Exception?) = finish(null)
+                        override fun onTimeout() = finish(null)
+                    }, seconds * 1000)
+                } catch (e: Exception) {
+                    finish(null)
+                }
+            }
+        }
+    }
+
+    /** ¿Lo oído es la frase? (sin tildes ni mayúsculas) */
+    fun matches(heard: String?, phrase: String): Boolean =
+        heard != null && normalize(cleanPhrase(heard)) == normalize(cleanPhrase(phrase))
+
     companion object {
         private const val MODEL_NAME = "vosk-model-small-es-0.42"
         private const val MODEL_URL = "https://alphacephei.com/vosk/models/$MODEL_NAME.zip"
@@ -261,8 +362,11 @@ class VoiceCommand(private val context: Context, private val listener: Listener)
         }
     }
 
-    /** Frase elegida. Si se cambia mientras escucha, se vuelve a arrancar el reconocedor con la nueva. */
-    var phrase: Phrase = Phrase.EMERGENCIA
+    /**
+     * Frase que guarda el clip: una de las de [Phrase] o la que escriba el usuario.
+     * Si se cambia mientras escucha, se vuelve a arrancar el reconocedor con la nueva.
+     */
+    var phraseText: String = Phrase.EMERGENCIA.text
         set(value) {
             if (field == value) return
             field = value
@@ -271,7 +375,7 @@ class VoiceCommand(private val context: Context, private val listener: Listener)
 
     /** Solo la frase elegida (con y sin tildes) y "[unk]" para todo lo demás. */
     private fun grammar(): String {
-        val variants = linkedSetOf(phrase.text, normalize(phrase.text))
+        val variants = linkedSetOf(phraseText, normalize(phraseText))
         val array = JSONArray()
         variants.forEach { array.put(it) }
         array.put("[unk]")

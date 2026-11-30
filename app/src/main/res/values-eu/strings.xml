@@ -416,4 +416,22 @@
     <string name="share_app_text">Bihurtu zure mugikor zaharra dashcam Dashcams Españaren doako aplikazioarekin: %s</string>
     <string name="storage_saved">Gordetakoak %s</string>
     <string name="storage_free">%s libre</string>
+    <string name="phrase_custom">Idatzi nire esaldia…</string>
+    <string name="phrase_custom_set">Nire esaldia: «%1$s»</string>
+    <string name="phrase_custom_title">Gordetzeko zure esaldia</string>
+    <string name="phrase_custom_text">2 eta 4 hitz artean, ohiko elkarrizketa batean ohikoak ez direnak. Gaztelaniaz ezagutzen da.</string>
+    <string name="phrase_custom_hint">Adibidez: guarda el momento</string>
+    <string name="phrase_custom_save">Gorde</string>
+    <string name="phrase_custom_saved">Esaldia gorde da: «%1$s». Probatu «Probatu esaldia» aukerarekin.</string>
+    <string name="phrase_err_short">Erabili gutxienez bi hitz: bakar batek edozein elkarrizketarekin salto egingo luke.</string>
+    <string name="phrase_err_long">Gehienez lau hitz.</string>
+    <string name="phrase_err_common">Hitz oso ohikoak dira: nahi gabe salto egingo luke. Probatu ez hain ohikoa den zerbait.</string>
+    <string name="phrase_err_unknown">Ezagutzaileak ez ditu ezagutzen: %1$s. Probatu beste hitz batzuekin.</string>
+    <string name="voice_test">Probatu esaldia</string>
+    <string name="voice_test_say">Esan orain, bakarrik eta argi:
+«%1$s»</string>
+    <string name="voice_test_nothing">Ez dut ezer entzun. Saiatu berriro leku lasaiago batean.</string>
+    <string name="voice_test_ok">✓ Ezagutua: «%1$s». Horrela gordeko da klipa.</string>
+    <string name="voice_test_wrong">«%1$s» ulertu dut. Saiatu argiago esaten edo aukeratu beste esaldi bat.</string>
+    <string name="voice_test_no_model">Aktibatu lehenik «Klipa ahotsarekin gorde» ahotsa deskargatzeko.</string>
 </resources>

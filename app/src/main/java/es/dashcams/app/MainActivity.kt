@@ -270,7 +270,7 @@ class MainActivity : AppCompatActivity(),
         fitPreview = prefs.getBoolean(KEY_FIT, false)
         autoDarkOn = prefs.getBoolean(KEY_AUTO_DARK, false) // apagado de serie
         voiceOn = prefs.getBoolean(KEY_VOICE, false)
-        voice.phrase = VoiceCommand.Phrase.fromName(prefs.getString(KEY_PHRASE, null))
+        voice.phraseText = currentPhrase()
         keepInBackground = prefs.getBoolean(KEY_BACKGROUND, true)
         bubbleOn = prefs.getBoolean(KEY_BUBBLE, false) // apagado de serie: al activarlo se piden los permisos
         Telemetry.showSpeed = prefs.getBoolean(KEY_OVERLAY_SPEED, true)
@@ -944,16 +944,132 @@ class MainActivity : AppCompatActivity(),
             setVoice(on)
         }
         s.phraseGroup.setOnCheckedChangeListener { _, checkedId ->
+            if (checkedId == phraseRadioId() || checkedId == R.id.phraseCustom) return@setOnCheckedChangeListener
             val chosen = when (checkedId) {
                 R.id.phraseRed -> VoiceCommand.Phrase.CODIGO_ROJO
                 R.id.phraseAlert -> VoiceCommand.Phrase.ALERTA
                 else -> VoiceCommand.Phrase.EMERGENCIA
             }
-            if (chosen == voice.phrase) return@setOnCheckedChangeListener
-            voice.phrase = chosen // si estaba escuchando, se reinicia con la nueva frase
             prefs.edit().putString(KEY_PHRASE, chosen.name).apply()
+            voice.phraseText = chosen.text // si estaba escuchando, se reinicia con la nueva frase
             refreshSettings(s)
             syncVoice()
+        }
+        // Frase propia: se escribe en un cuadro (también para cambiarla si ya estaba elegida)
+        s.phraseCustom.setOnClickListener { askCustomPhrase(s) }
+        s.rowTestPhrase.setOnClickListener { testPhrase() }
+    }
+
+    // ---- Frase de voz ----
+
+    /** Frase con la que se guarda: la propia si se ha elegido y escrito, o una de las de serie. */
+    private fun currentPhrase(): String {
+        val custom = prefs.getString(KEY_CUSTOM_PHRASE, null)
+        if (prefs.getString(KEY_PHRASE, null) == PHRASE_CUSTOM && !custom.isNullOrBlank()) return custom
+        return VoiceCommand.Phrase.fromName(prefs.getString(KEY_PHRASE, null)).text
+    }
+
+    private fun phraseRadioId(): Int {
+        val custom = prefs.getString(KEY_CUSTOM_PHRASE, null)
+        if (prefs.getString(KEY_PHRASE, null) == PHRASE_CUSTOM && !custom.isNullOrBlank()) return R.id.phraseCustom
+        return when (VoiceCommand.Phrase.fromName(prefs.getString(KEY_PHRASE, null))) {
+            VoiceCommand.Phrase.CODIGO_ROJO -> R.id.phraseRed
+            VoiceCommand.Phrase.ALERTA -> R.id.phraseAlert
+            VoiceCommand.Phrase.EMERGENCIA -> R.id.phraseEmergency
+        }
+    }
+
+    /** Palabras tan corrientes que, solas, harían saltar la voz en cualquier conversación. */
+    private val commonWords = setOf(
+        "hola", "vale", "si", "no", "que", "de", "la", "el", "los", "las", "un", "una", "y", "o", "a", "en",
+        "por", "para", "con", "pues", "bueno", "ya", "eh", "ok", "okey", "venga", "mira", "oye", "guarda",
+        "guardar", "graba", "grabar", "esto", "eso", "aqui", "ahi", "mas", "muy", "bien", "mal", "todo",
+        "nada", "va", "vamos", "me", "te", "se", "lo", "le", "es", "esta", "estoy", "hay", "yo", "tu"
+    )
+
+    private fun askCustomPhrase(s: SheetSettingsBinding) {
+        val ctx = ui()
+        val dp = resources.displayMetrics.density
+        val input = android.widget.EditText(ctx).apply {
+            setText(prefs.getString(KEY_CUSTOM_PHRASE, ""))
+            setSelection(text.length)
+            hint = getString(R.string.phrase_custom_hint)
+            isSingleLine = true
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+        val box = android.widget.FrameLayout(ctx).apply {
+            setPadding((24 * dp).toInt(), (8 * dp).toInt(), (24 * dp).toInt(), 0)
+            addView(input)
+        }
+        val dialog = MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.phrase_custom_title)
+            .setMessage(R.string.phrase_custom_text)
+            .setView(box)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.phrase_custom_save, null)
+            .setOnDismissListener { refreshSettings(s) }
+            .create()
+        dialog.setOnShowListener {
+            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).setOnClickListener {
+                val phrase = voice.cleanPhrase(input.text.toString())
+                val error = phraseProblem(phrase)
+                if (error != null) {
+                    input.error = error
+                    return@setOnClickListener
+                }
+                prefs.edit().putString(KEY_PHRASE, PHRASE_CUSTOM).putString(KEY_CUSTOM_PHRASE, phrase).apply()
+                voice.phraseText = phrase
+                syncVoice()
+                dialog.dismiss()
+                Toast.makeText(this, getString(R.string.phrase_custom_saved, phrase), Toast.LENGTH_LONG).show()
+            }
+        }
+        dialog.show()
+    }
+
+    /** Qué le pasa a una frase propia, o null si vale. */
+    private fun phraseProblem(phrase: String): String? {
+        val words = phrase.split(' ').filter { it.isNotBlank() }
+        if (words.size < 2) return getString(R.string.phrase_err_short)
+        if (words.size > 4) return getString(R.string.phrase_err_long)
+        val plain = words.map {
+            java.text.Normalizer.normalize(it, java.text.Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "")
+        }
+        if (plain.all { it in commonWords }) return getString(R.string.phrase_err_common)
+        val unknown = voice.unknownWords(phrase)
+        if (!unknown.isNullOrEmpty()) return getString(R.string.phrase_err_unknown, unknown.joinToString(", "))
+        return null
+    }
+
+    /** Escucha unos segundos y dice si ha entendido la frase, para probarla antes de conducir. */
+    private fun testPhrase() {
+        if (!voice.isModelReady) {
+            Toast.makeText(this, R.string.voice_test_no_model, Toast.LENGTH_LONG).show()
+            return
+        }
+        if (!hasAudioPermission()) {
+            askPermissions(arrayOf(Manifest.permission.RECORD_AUDIO))
+            return
+        }
+        val phrase = voice.phraseText
+        val listening = MaterialAlertDialogBuilder(ui())
+            .setTitle(R.string.voice_test)
+            .setMessage(getString(R.string.voice_test_say, phrase))
+            .setCancelable(false)
+            .show()
+        voice.listenOnce(6) { heard ->
+            listening.dismiss()
+            val message = when {
+                heard == null -> getString(R.string.voice_test_nothing)
+                voice.matches(heard, phrase) -> getString(R.string.voice_test_ok, heard)
+                else -> getString(R.string.voice_test_wrong, heard)
+            }
+            MaterialAlertDialogBuilder(ui())
+                .setTitle(R.string.voice_test)
+                .setMessage(message)
+                .setPositiveButton(R.string.close, null)
+                .show()
+            settings?.let { refreshSettings(it) }
         }
     }
 
@@ -1066,13 +1182,14 @@ class MainActivity : AppCompatActivity(),
         s.switchSpeak.isChecked = speaker.enabled
 
         s.switchVoice.isChecked = voiceOn
-        s.phraseGroup.check(
-            when (voice.phrase) {
-                VoiceCommand.Phrase.CODIGO_ROJO -> R.id.phraseRed
-                VoiceCommand.Phrase.ALERTA -> R.id.phraseAlert
-                VoiceCommand.Phrase.EMERGENCIA -> R.id.phraseEmergency
-            }
-        )
+        s.phraseGroup.check(phraseRadioId())
+        val custom = prefs.getString(KEY_CUSTOM_PHRASE, null)
+        s.phraseCustom.text = if (phraseRadioId() == R.id.phraseCustom && !custom.isNullOrBlank()) {
+            getString(R.string.phrase_custom_set, custom)
+        } else {
+            getString(R.string.phrase_custom)
+        }
+        s.rowTestPhrase.isVisible = voice.isModelReady
         s.voiceProgress.isVisible = voice.isDownloading
         s.voiceNote.text = when {
             voice.isDownloading -> getString(R.string.voice_note_downloading)
@@ -1080,7 +1197,7 @@ class MainActivity : AppCompatActivity(),
             !micOk -> getString(R.string.voice_note_no_mic)
             voice.failed -> getString(R.string.voice_note_failed)
             !voice.isModelReady -> getString(R.string.voice_note_no_model)
-            voice.isListening -> getString(R.string.voice_note_listening, voice.phrase.label)
+            voice.isListening -> getString(R.string.voice_note_listening, "«" + voice.phraseText + "»")
             else -> getString(R.string.voice_note_idle)
         }
 
@@ -1743,6 +1860,8 @@ class MainActivity : AppCompatActivity(),
         private const val KEY_INSIDE_WARNED = "aviso_interior_visto"
         private const val KEY_VOICE = "voz"
         private const val KEY_PHRASE = "frase_voz"
+        private const val KEY_CUSTOM_PHRASE = "frase_voz_propia"
+        private const val PHRASE_CUSTOM = "PROPIA"
         private const val KEY_IMPACT = "golpe_sensibilidad"
         private const val KEY_AUTOSTART = "empezar_al_abrir"
         private const val KEY_DOUBLE_TAP = "doble_toque"

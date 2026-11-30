@@ -979,6 +979,15 @@
                     android:text="@string/phrase_alert"
                     android:textColor="@android:color/white"
                     android:textSize="15sp" />
+
+                <RadioButton
+                    android:id="@+id/phraseCustom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="44dp"
+                    android:text="@string/phrase_custom"
+                    android:textColor="@android:color/white"
+                    android:textSize="15sp" />
             </RadioGroup>
 
             <com.google.android.material.progressindicator.LinearProgressIndicator
@@ -1000,6 +1009,58 @@
                 android:layout_marginBottom="10dp"
                 android:paddingStart="64dp"
                 android:paddingEnd="16dp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="64dp"
+                android:background="#14FFFFFF" />
+
+            <LinearLayout
+                android:id="@+id/rowTestPhrase"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_settings_row"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:minHeight="60dp"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingEnd="10dp">
+
+                <FrameLayout
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_icon_square">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_play_circle"
+                        app:tint="@color/amarillo" />
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="14dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/public_sans_semibold"
+                    android:text="@string/voice_test"
+                    android:textColor="@android:color/white"
+                    android:textSize="15sp" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="4dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_chevron"
+                    app:tint="@color/texto_tenue" />
+            </LinearLayout>
         </LinearLayout>
 
         <TextView

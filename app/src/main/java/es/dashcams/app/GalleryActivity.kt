@@ -237,7 +237,7 @@ class ClipAdapter(
         }
     }
 
-    /** Tarjeta de almacenamiento: bucle ocupado / límite, guardados y espacio libre del móvil. */
+    /** Tarjeta de almacenamiento: bucle ocupado / límite, guardados y lo que queda libre en el bucle. */
     private fun bindStorage(b: ItemGalleryHeaderBinding) {
         val ctx = b.root.context
         val title = android.text.SpannableStringBuilder()
@@ -257,7 +257,8 @@ class ClipAdapter(
             "≈ $minutes min"
         }
         b.storageSavedText.text = ctx.getString(R.string.storage_saved, size(savedBytes))
-        b.storageFreeText.text = ctx.getString(R.string.storage_free, size(freeBytes))
+        // Libre dentro del espacio del bucle (lo que queda hasta el límite elegido en Ajustes)
+        b.storageFreeText.text = ctx.getString(R.string.storage_free, size((loopLimit - loopBytes).coerceAtLeast(0L)))
 
         // Barra: bucle + guardados sobre (límite del bucle + guardados). Lo que haya se ve aunque sea poco.
         val total = (loopLimit + savedBytes).coerceAtLeast(1L).toFloat()
