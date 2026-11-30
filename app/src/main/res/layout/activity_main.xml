@@ -59,7 +59,9 @@
             android:paddingTop="12dp"
             android:paddingEnd="16dp">
 
+            <!-- Marca arriba a la izquierda: se oculta si se enseña la fuerza G (va en ese hueco del vídeo) -->
             <LinearLayout
+                android:id="@+id/brandBox"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="start|center_vertical"

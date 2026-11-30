@@ -262,6 +262,7 @@ class MainActivity : AppCompatActivity(),
         Telemetry.showSpeed = prefs.getBoolean(KEY_OVERLAY_SPEED, true)
         Telemetry.showCoords = prefs.getBoolean(KEY_OVERLAY_COORDS, true)
         Telemetry.showGForce = prefs.getBoolean(KEY_OVERLAY_G, false)
+        binding.brandBox.isVisible = !Telemetry.showGForce
         applyPreviewScale()
         beepId = soundPool.load(this, R.raw.guardado, 1)
 
@@ -670,6 +671,7 @@ class MainActivity : AppCompatActivity(),
             if (on == Telemetry.showGForce) return@setOnCheckedChangeListener
             Telemetry.showGForce = on
             prefs.edit().putBoolean(KEY_OVERLAY_G, on).apply()
+            binding.brandBox.isVisible = !on
             syncImpact()
             refreshSettings(s)
         }
