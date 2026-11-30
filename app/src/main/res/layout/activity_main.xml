@@ -161,16 +161,39 @@
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_moon" />
 
-                <ImageButton
+                <!-- Grabar/parar: al cambiar se abre hacia la derecha con «Grabando» o «Parado» y se cierra -->
+                <LinearLayout
                     android:id="@+id/btnStartStop"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginStart="10dp"
                     android:background="@drawable/bg_pill_button"
+                    android:clickable="true"
                     android:contentDescription="@string/record"
-                    android:padding="12dp"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/ic_rec" />
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp">
+
+                    <ImageView
+                        android:id="@+id/recIcon"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:contentDescription="@null"
+                        android:src="@drawable/ic_rec" />
+
+                    <TextView
+                        android:id="@+id/recLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="8dp"
+                        android:fontFamily="@font/public_sans_semibold"
+                        android:maxLines="1"
+                        android:paddingEnd="18dp"
+                        android:textColor="@android:color/white"
+                        android:textSize="14sp"
+                        android:visibility="gone" />
+                </LinearLayout>
             </LinearLayout>
 
             <androidx.appcompat.widget.AppCompatButton

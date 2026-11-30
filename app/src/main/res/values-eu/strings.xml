@@ -393,4 +393,6 @@
     <string name="say_heat">Mugikorra oso bero dago. Grabazioa pausatuta</string>
     <string name="say_heat_resume">Grabazioa berriro hasi da</string>
     <string name="say_park">Grabatzen jarraitzen duzu?</string>
+    <string name="rec_pill_on">Grabatzen</string>
+    <string name="rec_pill_off">Geldituta</string>
 </resources>

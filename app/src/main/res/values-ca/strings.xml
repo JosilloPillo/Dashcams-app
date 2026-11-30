@@ -393,4 +393,6 @@
     <string name="say_heat">El mòbil està molt calent. Gravació en pausa</string>
     <string name="say_heat_resume">Gravació represa</string>
     <string name="say_park">Continues gravant?</string>
+    <string name="rec_pill_on">Gravant</string>
+    <string name="rec_pill_off">Aturat</string>
 </resources>

@@ -394,4 +394,6 @@
     <string name="say_heat">El móvil está muy caliente. Grabación en pausa</string>
     <string name="say_heat_resume">Grabación reanudada</string>
     <string name="say_park">¿Sigues grabando?</string>
+    <string name="rec_pill_on">Grabando</string>
+    <string name="rec_pill_off">Parado</string>
 </resources>

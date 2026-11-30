@@ -681,6 +681,53 @@ class MainActivity : AppCompatActivity(),
         updateStatus()
     }
 
+    /** Estado de grabación de la última vez que se pintó la pantalla (null: aún no se sabe). */
+    private var lastRecording: Boolean? = null
+    private var recAnimator: android.animation.ValueAnimator? = null
+
+    /** El botón de grabar se abre hacia la derecha con «Grabando» o «Parado» y vuelve a cerrarse. */
+    private fun announceRecording(recording: Boolean) {
+        val pill = binding.btnStartStop
+        val label = binding.recLabel
+        val dp = resources.displayMetrics.density
+        val closed = (48 * dp).toInt()
+        ui.removeCallbacks(closeRecPill)
+        recAnimator?.cancel()
+        label.setText(if (recording) R.string.rec_pill_on else R.string.rec_pill_off)
+        label.visibility = View.VISIBLE
+        label.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        val open = pill.paddingStart + binding.recIcon.layoutParams.width +
+            (label.layoutParams as LinearLayout.LayoutParams).marginStart + label.measuredWidth
+        animatePillWidth(pill.layoutParams.width.coerceAtLeast(closed), open) {
+            ui.postDelayed(closeRecPill, REC_PILL_MS)
+        }
+    }
+
+    private val closeRecPill = Runnable {
+        val closed = (48 * resources.displayMetrics.density).toInt()
+        animatePillWidth(binding.btnStartStop.layoutParams.width, closed) {
+            binding.recLabel.visibility = View.GONE
+        }
+    }
+
+    private fun animatePillWidth(from: Int, to: Int, end: () -> Unit) {
+        val pill = binding.btnStartStop
+        recAnimator = android.animation.ValueAnimator.ofInt(from, to).apply {
+            duration = 260L
+            interpolator = android.view.animation.DecelerateInterpolator()
+            addUpdateListener {
+                pill.layoutParams.width = it.animatedValue as Int
+                pill.requestLayout()
+            }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                private var cancelled = false
+                override fun onAnimationCancel(animation: android.animation.Animator) { cancelled = true }
+                override fun onAnimationEnd(animation: android.animation.Animator) { if (!cancelled) end() }
+            })
+            start()
+        }
+    }
+
     private fun toggleRecording() {
         if (dashcam.isLoopRunning) {
             pausedForHeat = false
@@ -1492,8 +1539,10 @@ class MainActivity : AppCompatActivity(),
         }
 
         // Grabando: cuadrado blanco (parar); parado: punto rojo (grabar)
-        binding.btnStartStop.setImageResource(if (recording) R.drawable.ic_stop else R.drawable.ic_rec)
+        binding.recIcon.setImageResource(if (recording) R.drawable.ic_stop else R.drawable.ic_rec)
         binding.btnStartStop.contentDescription = getString(if (recording) R.string.stop else R.string.record)
+        if (lastRecording != null && lastRecording != recording) announceRecording(recording)
+        lastRecording = recording
         binding.darkText.text =
             getString(if (recording) R.string.dark_recording else R.string.dark_stopped)
     }
@@ -1622,6 +1671,8 @@ class MainActivity : AppCompatActivity(),
         private const val KEY_SOUND = "sonido"
         /** Franja de arriba y de abajo (en proporción de la altura) donde están los controles. */
         private const val BAR_ZONE = 0.28f
+        /** Cuánto se queda abierto el botón de grabar con «Grabando» / «Parado». */
+        private const val REC_PILL_MS = 1_800L
         private const val KEY_BEEP = "pitido"
         private const val KEY_FIT = "encuadre_completo"
         private const val KEY_AUTO_DARK = "pantalla_negra_auto"
