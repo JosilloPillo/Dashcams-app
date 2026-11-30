@@ -68,7 +68,7 @@ class SendClipActivity : AppCompatActivity() {
         val navy = ContextCompat.getColor(this, R.color.azul_marino)
         for (file in eventFiles) {
             val check = CheckBox(this).apply {
-                text = ClipNames.subtitle(this, file)
+                text = ClipNames.subtitle(this@SendClipActivity, file)
                 isChecked = true
                 setTextColor(navy)
                 buttonTintList = ColorStateList.valueOf(navy)

@@ -131,6 +131,9 @@ class GalleryActivity : AppCompatActivity() {
  * Lista de la pantalla Clips. La posición 0 es la cabecera (kicker, título con palabra en degradado,
  * pestañas y carriles); el resto, una tarjeta blanca por clip.
  */
+/** Cabecera de un grupo de vídeos de un mismo evento en la lista. */
+class EventGroup(val files: List<File>)
+
 class ClipAdapter(
     private val onPlay: (File) -> Unit,
     private val onShare: (File) -> Unit,
@@ -156,14 +159,14 @@ class ClipAdapter(
     fun submit(list: List<File>, showingLoop: Boolean, usedLoopBytes: Long = 0L, limitBytes: Long = 0L) {
         loopBytes = usedLoopBytes
         loopLimit = limitBytes
-        items = if (showingLoop) list else ClipNames.eventGroups(list).flatMap { listOf(ClipNames.groupTitle(this, it)) + it }
+        items = if (showingLoop) list else ClipNames.eventGroups(list).flatMap { listOf(EventGroup(it)) + it }
         loop = showingLoop
         notifyDataSetChanged()
     }
 
     override fun getItemViewType(position: Int): Int = when {
         position == 0 -> TYPE_HEADER
-        items[position - 1] is String -> TYPE_GROUP
+        items[position - 1] is EventGroup -> TYPE_GROUP
         else -> TYPE_CLIP
     }
 
@@ -181,7 +184,8 @@ class ClipAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (holder) {
             is HeaderHolder -> bindHeader(holder.binding)
-            is GroupHolder -> holder.binding.groupTitle.text = items[position - 1] as String
+            is GroupHolder -> holder.binding.groupTitle.text =
+                ClipNames.groupTitle(holder.binding.root.context, (items[position - 1] as EventGroup).files)
             is ClipHolder -> bindClip(holder.binding, position)
         }
     }
@@ -190,14 +194,14 @@ class ClipAdapter(
         val ctx = b.root.context
         if (loop) {
             b.kickerText.setText(R.string.tab_loop)
-            b.title.text = Brand.highlight(getString(R.string.tab_loop), getString(R.string.tab_loop_highlight))
+            b.title.text = Brand.highlight(ctx.getString(R.string.tab_loop), ctx.getString(R.string.tab_loop_highlight))
             val gb = { bytes: Long -> String.format(java.util.Locale("es", "ES"), "%.1f", bytes / 1073741824.0) }
             b.subtitle.text = ctx.getString(R.string.loop_subtitle) + "\n" +
                 ctx.getString(R.string.loop_usage, gb(loopBytes), gb(loopLimit))
             b.emptyText.setText(R.string.loop_empty)
         } else {
             b.kickerText.setText(R.string.gallery_kicker)
-            b.title.text = Brand.highlight(getString(R.string.gallery_title), getString(R.string.gallery_title_highlight))
+            b.title.text = Brand.highlight(ctx.getString(R.string.gallery_title), ctx.getString(R.string.gallery_title_highlight))
             b.subtitle.setText(R.string.gallery_subtitle)
             b.emptyText.setText(R.string.gallery_empty)
         }
