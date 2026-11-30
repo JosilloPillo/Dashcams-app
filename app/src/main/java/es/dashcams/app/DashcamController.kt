@@ -693,7 +693,7 @@ class DashcamController(
         reportFinalize("carretera", event)
 
         val hasData = file.exists() && file.length() > 0
-        if (!hasData) file.delete()
+        if (!hasData) file.delete() else TrackLog.writeFor(file)
 
         val pending = pendingProtection.remove(file)
         if (hasData) {
@@ -847,7 +847,7 @@ class DashcamController(
                 error == VideoRecordEvent.Finalize.ERROR_DURATION_LIMIT_REACHED
             reportFinalize("interior", event)
             val hasData = file.exists() && file.length() > 0
-            if (!hasData) file.delete()
+            if (!hasData) file.delete() else TrackLog.writeFor(file)
 
             val pending = pendingProtection.remove(file)
             if (hasData) {

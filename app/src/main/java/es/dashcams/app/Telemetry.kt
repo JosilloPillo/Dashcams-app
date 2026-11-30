@@ -35,6 +35,8 @@ object Telemetry {
         lon = location.longitude
         speedKmh = if (location.hasSpeed()) location.speed * 3.6f else -1f
         fixTime = SystemClock.elapsedRealtime()
+        // Para la ruta y la gráfica de velocidad del reproductor (se queda en el móvil)
+        TrackLog.addPoint(lat, lon, speedKmh)
     }
 
     /** Un dato de GPS de hace más de 10 segundos ya no vale. */
@@ -66,7 +68,7 @@ object Telemetry {
 
 /**
  * GPS del propio móvil (sin servicios de Google). Solo se usa si están activadas las coordenadas
- * o la velocidad, y los datos solo van al vídeo: no salen del móvil.
+ * o la velocidad. Los datos van al vídeo y a la ruta de cada clip (TrackLog): no salen del móvil.
  */
 class LocationTracker(context: Context) : LocationListener {
 

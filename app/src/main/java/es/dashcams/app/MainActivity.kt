@@ -54,6 +54,7 @@ class MainActivity : AppCompatActivity(),
     private lateinit var dashcam: DashcamController
     private lateinit var voice: VoiceCommand
     private lateinit var location: LocationTracker
+    private lateinit var impact: ImpactSensor
 
     /** La cámara va ligada a esto y no a la pantalla, para poder seguir grabando en segundo plano. */
     private val cameraLifecycle = CameraLifecycle()
@@ -183,6 +184,7 @@ class MainActivity : AppCompatActivity(),
             updateStatus()
             syncVoice()
             syncLocation()
+            syncImpact()
             syncBackgroundService()
             ui.postDelayed(this, 1_000L)
         }
@@ -227,6 +229,8 @@ class MainActivity : AppCompatActivity(),
         dashcam = DashcamController(this, cameraLifecycle, storage, this)
         voice = VoiceCommand(this, this)
         location = LocationTracker(this)
+        impact = ImpactSensor(this) { g -> onImpact(g) }
+        impact.level = ImpactSensor.Level.fromName(prefs.getString(KEY_IMPACT, null))
 
         dashcam.soundOn = prefs.getBoolean(KEY_SOUND, true) // sonido activado por defecto
         dashcam.setInitialCamera(savedCameraMode())
@@ -368,6 +372,7 @@ class MainActivity : AppCompatActivity(),
         dashcam.release()
         voice.release()
         location.stop()
+        impact.stop()
         cameraLifecycle.destroy()
         stopBackgroundService()
         soundPool.release()
@@ -480,6 +485,21 @@ class MainActivity : AppCompatActivity(),
         if (shouldListen) voice.start() else if (voice.isListening) voice.stop()
     }
 
+    // ---- Golpes ----
+
+    /** El detector de golpes solo funciona mientras se graba. */
+    private fun syncImpact() {
+        if (!::impact.isInitialized) return
+        if (dashcam.isLoopRunning && impact.level != ImpactSensor.Level.OFF) impact.start() else impact.stop()
+    }
+
+    private fun onImpact(g: Float) {
+        if (!dashcam.isLoopRunning) return
+        TrackLog.addImpact(g)
+        Reports.key("ultimo_golpe_g", String.format(Locale.US, "%.1f", g))
+        saveEvent(impactG = g)
+    }
+
     // ---- GPS ----
 
     private fun wantsLocation(): Boolean = Telemetry.showSpeed || Telemetry.showCoords
@@ -508,9 +528,20 @@ class MainActivity : AppCompatActivity(),
         return super.onKeyDown(keyCode, event)
     }
 
-    private fun saveEvent() {
+    /** [impactG]: lo ha guardado el detector de golpes (fuerza en g). */
+    private fun saveEvent(impactG: Float? = null) {
         if (dashcam.saveEvent()) {
             if (beepOn && beepId != 0) soundPool.play(beepId, 1f, 1f, 1, 0, 1f)
+            if (impactG != null) {
+                binding.savedChipTitle.setText(R.string.impact_chip_title)
+                binding.savedChipText.text = getString(
+                    R.string.impact_chip_text,
+                    String.format(Locale.getDefault(), "%.1f", impactG)
+                )
+            } else {
+                binding.savedChipTitle.setText(R.string.saved_chip_title)
+                binding.savedChipText.setText(R.string.saved_chip_text)
+            }
 
             binding.btnSave.setText(R.string.saved)
             Brand.bump(binding.btnSave)
@@ -543,6 +574,7 @@ class MainActivity : AppCompatActivity(),
             dashcam.startLoop()
         }
         syncVoice()
+        syncImpact()
         syncBackgroundService()
         updateStatus()
     }
@@ -666,6 +698,19 @@ class MainActivity : AppCompatActivity(),
                 switchCamera(mode)
             }
         }
+        s.impactGroup.setOnCheckedChangeListener { _, checkedId ->
+            val chosen = when (checkedId) {
+                R.id.impactOff -> ImpactSensor.Level.OFF
+                R.id.impactLow -> ImpactSensor.Level.LOW
+                R.id.impactHigh -> ImpactSensor.Level.HIGH
+                else -> ImpactSensor.Level.MEDIUM
+            }
+            if (chosen == impact.level) return@setOnCheckedChangeListener
+            impact.level = chosen
+            prefs.edit().putString(KEY_IMPACT, chosen.name).apply()
+            syncImpact()
+            refreshSettings(s)
+        }
         s.switchVoice.setOnCheckedChangeListener { _, on ->
             if (on == voiceOn) return@setOnCheckedChangeListener
             setVoice(on)
@@ -759,6 +804,21 @@ class MainActivity : AppCompatActivity(),
             dashcam.supportsBothCameras ->
                 getString(R.string.both_note_supported)
             else -> getString(R.string.both_note_unsupported)
+        }
+
+        s.impactGroup.check(
+            when (impact.level) {
+                ImpactSensor.Level.OFF -> R.id.impactOff
+                ImpactSensor.Level.LOW -> R.id.impactLow
+                ImpactSensor.Level.MEDIUM -> R.id.impactMedium
+                ImpactSensor.Level.HIGH -> R.id.impactHigh
+            }
+        )
+        for (i in 0 until s.impactGroup.childCount) s.impactGroup.getChildAt(i).isEnabled = impact.isAvailable
+        s.impactNote.text = when {
+            !impact.isAvailable -> getString(R.string.impact_note_none)
+            impact.level == ImpactSensor.Level.OFF -> getString(R.string.impact_note_off)
+            else -> getString(R.string.impact_note_on)
         }
 
         s.switchVoice.isChecked = voiceOn
@@ -1366,6 +1426,7 @@ class MainActivity : AppCompatActivity(),
         private const val KEY_INSIDE_WARNED = "aviso_interior_visto"
         private const val KEY_VOICE = "voz"
         private const val KEY_PHRASE = "frase_voz"
+        private const val KEY_IMPACT = "golpe_sensibilidad"
         private const val KEY_BACKGROUND = "segundo_plano"
         private const val KEY_BUBBLE = "boton_flotante"
         private const val KEY_INSIDE_CORNER = "esquina_interior"

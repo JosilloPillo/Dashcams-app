@@ -86,14 +86,48 @@ class ClipStorage(context: Context) {
             val suffix = if (cam.isEmpty()) "" else "_$cam"
             File(savedDir, "${PREFIX}evento_${eventStamp}_parte$part$suffix.mp4")
         }
-        if (segment.renameTo(target)) return target
-        return try {
-            segment.copyTo(target, overwrite = true)
-            segment.delete()
-            target
+        return move(segment, target)
+    }
+
+    /**
+     * Quita la protección: el clip vuelve a «Últimos minutos» y el bucle lo borrará cuando haga
+     * falta espacio (enseguida, si es más antiguo que lo que se está grabando y el espacio está lleno).
+     */
+    fun unprotect(clip: File): File? {
+        if (!clip.exists() || clip.parentFile != savedDir) return null
+        return move(clip, File(loopDir, clip.name.replace("_E_", "_N_")))
+    }
+
+    fun isProtected(clip: File): Boolean = clip.parentFile == savedDir
+
+    /** Mueve un vídeo y su fichero de ruta. */
+    private fun move(from: File, to: File): File? {
+        val moved = if (from.renameTo(to)) true else try {
+            from.copyTo(to, overwrite = true)
+            from.delete()
+            true
         } catch (e: Exception) {
-            null
+            false
         }
+        if (!moved) return null
+        val route = TrackLog.sidecar(from)
+        if (route.exists()) {
+            val target = TrackLog.sidecar(to)
+            if (!route.renameTo(target)) {
+                try {
+                    route.copyTo(target, overwrite = true)
+                } catch (e: Exception) {
+                }
+                route.delete()
+            }
+        }
+        return to
+    }
+
+    /** Borra un vídeo y su fichero de ruta. */
+    fun delete(clip: File): Boolean {
+        TrackLog.sidecar(clip).delete()
+        return clip.delete() || !clip.exists()
     }
 
     /**
@@ -107,7 +141,10 @@ class ClipStorage(context: Context) {
             if (total <= maxBytes && freeBytes() >= minFreeBytes) break
             if (f in keep) continue
             val size = f.length()
-            if (f.delete()) total -= size
+            if (f.delete()) {
+                total -= size
+                TrackLog.sidecar(f).delete()
+            }
         }
     }
 

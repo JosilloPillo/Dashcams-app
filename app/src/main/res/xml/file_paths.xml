@@ -6,4 +6,8 @@
     <files-path
         name="clips_internos"
         path="Movies/" />
+    <!-- Informes PDF del reproductor -->
+    <cache-path
+        name="informes"
+        path="informes/" />
 </paths>

@@ -1,16 +1,12 @@
 package es.dashcams.app
 
 import android.content.Context
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.content.FileProvider
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -33,8 +29,8 @@ class GalleryActivity : AppCompatActivity() {
     private lateinit var binding: ActivityGalleryBinding
     private lateinit var storage: ClipStorage
     private val adapter = ClipAdapter(
-        onPlay = { play(it) },
-        onShare = { share(it) },
+        onPlay = { PlayerActivity.open(this, it) },
+        onShare = { ClipActions.share(this, it) },
         onDelete = { confirmDelete(it) },
         onKeep = { keep(it) },
         onTab = { loop -> showLoop = loop; refresh() },
@@ -65,52 +61,13 @@ class GalleryActivity : AppCompatActivity() {
         adapter.submit(list, showLoop, storage.loopUsedBytes(), storage.loopLimitBytes())
     }
 
-    private fun uriFor(file: File): Uri =
-        FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
-
-    private fun play(file: File) {
-        val intent = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uriFor(file), "video/mp4")
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        try {
-            startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.no_player, Toast.LENGTH_LONG).show()
-        }
-    }
-
-    /** Compartir: a la web de Dashcams España directamente o con cualquier otra app. */
-    private fun share(file: File) {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.share_title)
-            .setItems(arrayOf(getString(R.string.share_web), getString(R.string.share_other))) { _, which ->
-                if (which == 0) {
-                    startActivity(
-                        Intent(this, SendClipActivity::class.java)
-                            .putExtra(SendClipActivity.EXTRA_FILE, file.absolutePath)
-                    )
-                } else {
-                    shareWithOtherApp(file)
-                }
-            }
-            .show()
-    }
-
-    private fun shareWithOtherApp(file: File) {
-        val intent = Intent(Intent.ACTION_SEND)
-            .setType("video/mp4")
-            .putExtra(Intent.EXTRA_STREAM, uriFor(file))
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        startActivity(Intent.createChooser(intent, getString(R.string.share_title)))
-    }
-
     private fun confirmDelete(file: File) {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.delete_title)
             .setMessage(ClipNames.title(file) + "\n" + ClipNames.subtitle(this, file))
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
-                file.delete()
+                storage.delete(file)
                 refresh()
             }
             .show()
@@ -126,7 +83,7 @@ class GalleryActivity : AppCompatActivity() {
             .setMessage(resources.getQuantityString(R.plurals.delete_all_message, files.size, files.size, mb))
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete_all_confirm) { _, _ ->
-                val failed = files.count { it.exists() && !it.delete() }
+                val failed = files.count { !storage.delete(it) }
                 Toast.makeText(
                     this,
                     if (failed == 0) getString(R.string.toast_all_deleted)
@@ -254,6 +211,7 @@ class ClipAdapter(
         val file = items[position - 1] as File
         b.title.text = ClipNames.title(file)
         b.btnPlay.setOnClickListener { onPlay(file) }
+        b.root.setOnClickListener { onPlay(file) }
         b.btnShare.setOnClickListener { onShare(file) }
 
         if (loop) {
@@ -381,7 +339,7 @@ object ClipNames {
     /** Letra del círculo de la tarjeta. Los clips antiguos no la llevan: se asume la carretera. */
     fun cameraBadge(file: File): String = camera(file).ifEmpty { "F" }
 
-    private fun cameraText(ctx: Context, file: File): String = ctx.getString(
+    fun cameraText(ctx: Context, file: File): String = ctx.getString(
         when (cameraBadge(file)) {
             "I" -> R.string.cam_inside
             "FI" -> R.string.cam_both
