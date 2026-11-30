@@ -48,7 +48,7 @@
     <string name="gallery_subtitle">GORDE botoiarekin, ahotsarekin, aginte batekin edo jakinarazpenarekin gordetzen duzuna. Ez da inoiz bere kabuz ezabatzen.</string>
     <string name="back">Itzuli</string>
     <string name="tab_events">Gertaerak</string>
-    <string name="tab_loop">Azken minutuak</string>
+    <string name="tab_loop">Begizta</string>
     <string name="loop_subtitle">Grabazio arrunta: lekua behar denean bere kabuz ezabatzen da. Gorde mantendu nahi duzuna.</string>
     <string name="loop_empty">Oraindik ez dago grabaziorik. Minutu bateko zatiak hemen agertuko dira grabatzen duzun bitartean.</string>
     <string name="keep">Gorde</string>
@@ -169,7 +169,7 @@
     <string name="info_overlay_failed">Akatsa datuak bideoan marraztean: %1$s</string>
     <string name="info_wide_zoom">Angelu zabala aktibatuta (zooma %1$sx)</string>
     <string name="error_start_recording">Ezin izan da grabatzen hasi: %1$s</string>
-    <string name="info_stopped">Grabazioa geldituta. Azken zatia Klipak › Azken minutuak atalean dago</string>
+    <string name="info_stopped">Grabazioa geldituta. Azken zatia Klipak › Begizta atalean dago</string>
     <string name="info_stopped_lost">Grabazioa geldituta, baina azken zatia ezin izan da gorde (%1$d kodea)</string>
     <string name="error_repeated">Grabazioak hainbat aldiz huts egin du jarraian (%1$d kodea). Itxi eta ireki berriro aplikazioa.</string>
     <string name="info_inside_failed">Ezin izan da barrualdea grabatu: %1$s</string>
@@ -197,7 +197,7 @@
     <string name="promo_cta_blog">Bloga irakurri</string>
     <string name="toast_moved_to_events">Gertaeretan gordeta</string>
     <string name="toast_move_failed">Ezin izan da gorde</string>
-    <string name="tab_loop_highlight">minutuak</string>
+    <string name="tab_loop_highlight">Begizta</string>
     <string name="gallery_title_highlight">klipak</string>
     <string name="send_wait">Itxaron bidalketa amaitu arte</string>
     <string name="send_heading">Bidali kanalera</string>
@@ -314,12 +314,12 @@
     <string name="player_missing">Klip hau jada ez dago</string>
     <string name="player_live">%1$s · %2$s</string>
     <string name="player_protected_note">Babestuta: ez da inoiz bere kabuz ezabatzen.</string>
-    <string name="player_loop_note">«Azken minutuak» atalean: lekua behar denean bere kabuz ezabatuko da. Babestu gorde nahi baduzu.</string>
+    <string name="player_loop_note">«Begizta» atalean: lekua behar denean bere kabuz ezabatuko da. Babestu gorde nahi baduzu.</string>
     <string name="player_no_gps">Klip honek ez du GPS daturik: GPSa desaktibatuta zegoen (abiadura eta koordenatuak desaktibatuta Ezarpenetan) edo aplikazioaren aurreko bertsio batekin grabatu zen.</string>
     <string name="player_max_speed">Abiadura maximoa: %d km/h</string>
     <string name="player_impact_line">%1$s g-ko kolpea, %2$s</string>
     <string name="player_unprotect_title">Klip honi babesa kendu?</string>
-    <string name="player_unprotect_text">«Azken minutuak» atalera itzuliko da eta lekua behar denean bere kabuz ezabatuko da. Zaharra bada, berehala ezaba daiteke.</string>
+    <string name="player_unprotect_text">«Begizta» atalera itzuliko da eta lekua behar denean bere kabuz ezabatuko da. Zaharra bada, berehala ezaba daiteke.</string>
     <string name="player_unprotected_toast">Klipari babesa kendu zaio</string>
     <string name="player_protected_toast">Klipa babestu da</string>
     <string name="player_export_no_permission">Baimenik gabe ezin da galerian gorde</string>
@@ -362,4 +362,8 @@
     <string name="player_protected">Babestuta</string>
     <string name="player_report_title">Sortu gorabeheraren txostena (PDF)</string>
     <string name="player_report_desc">Data, ordua, lekua, abiadura, kolpeak eta bideoaren irudiak, aseguru-etxeari edo poliziari bidaltzeko prest.</string>
+    <plurals name="loop_oldest">
+        <item quantity="one">Minutu bateko zati %1$d · zaharrena: %2$s</item>
+        <item quantity="other">Minutu bateko %1$d zati · zaharrena: %2$s</item>
+    </plurals>
 </resources>

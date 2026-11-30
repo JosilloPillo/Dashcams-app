@@ -49,7 +49,7 @@
     <string name="gallery_subtitle">Lo que guardas con GUARDAR, la voz, un mando o la notificación. No se borra nunca solo.</string>
     <string name="back">Volver</string>
     <string name="tab_events">Eventos</string>
-    <string name="tab_loop">Últimos minutos</string>
+    <string name="tab_loop">Bucle</string>
     <string name="loop_subtitle">Grabación normal: se borra sola cuando hace falta espacio. Guarda lo que quieras conservar.</string>
     <string name="loop_empty">Todavía no hay grabación. Los tramos de 1 minuto aparecerán aquí mientras grabas.</string>
     <string name="keep">Guardar</string>
@@ -170,7 +170,7 @@
     <string name="info_overlay_failed">Fallo al dibujar los datos en el vídeo: %1$s</string>
     <string name="info_wide_zoom">Gran angular activado (zoom %1$sx)</string>
     <string name="error_start_recording">No se pudo empezar a grabar: %1$s</string>
-    <string name="info_stopped">Grabación parada. El último trozo está en Clips › Últimos minutos</string>
+    <string name="info_stopped">Grabación parada. El último trozo está en Clips › Bucle</string>
     <string name="info_stopped_lost">Grabación parada, pero el último trozo no se ha podido guardar (código %1$d)</string>
     <string name="error_repeated">La grabación ha fallado varias veces seguidas (código %1$d). Cierra y vuelve a abrir la app.</string>
     <string name="info_inside_failed">No se ha podido grabar el interior: %1$s</string>
@@ -198,7 +198,7 @@
     <string name="promo_cta_blog">Leer el blog</string>
     <string name="toast_moved_to_events">Guardado en Eventos</string>
     <string name="toast_move_failed">No se ha podido guardar</string>
-    <string name="tab_loop_highlight">minutos</string>
+    <string name="tab_loop_highlight">Bucle</string>
     <string name="gallery_title_highlight">guardados</string>
     <string name="send_wait">Espera a que termine el envío</string>
     <string name="send_heading">Envíalo al canal</string>
@@ -315,12 +315,12 @@
     <string name="player_missing">Este clip ya no existe</string>
     <string name="player_live">%1$s · %2$s</string>
     <string name="player_protected_note">Protegido: no se borra nunca solo.</string>
-    <string name="player_loop_note">En «Últimos minutos»: se borrará solo cuando haga falta espacio. Protégelo si quieres conservarlo.</string>
+    <string name="player_loop_note">En «Bucle»: se borrará solo cuando haga falta espacio. Protégelo si quieres conservarlo.</string>
     <string name="player_no_gps">Este clip no tiene datos de GPS: el GPS estaba apagado (velocidad y coordenadas desactivadas en Ajustes) o se grabó con una versión anterior de la app.</string>
     <string name="player_max_speed">Velocidad máxima: %d km/h</string>
     <string name="player_impact_line">Golpe de %1$s g a las %2$s</string>
     <string name="player_unprotect_title">¿Desproteger este clip?</string>
-    <string name="player_unprotect_text">Volverá a «Últimos minutos» y se borrará solo cuando haga falta espacio. Si es antiguo, puede borrarse enseguida.</string>
+    <string name="player_unprotect_text">Volverá a «Bucle» y se borrará solo cuando haga falta espacio. Si es antiguo, puede borrarse enseguida.</string>
     <string name="player_unprotected_toast">Clip desprotegido</string>
     <string name="player_protected_toast">Clip protegido</string>
     <string name="player_export_no_permission">Sin permiso no se puede guardar en la galería</string>
@@ -363,4 +363,8 @@
     <string name="player_protected">Protegido</string>
     <string name="player_report_title">Crear informe del incidente (PDF)</string>
     <string name="player_report_desc">Fecha, hora, lugar, velocidad, golpes e imágenes del vídeo, listo para enviar al seguro o a la policía.</string>
+    <plurals name="loop_oldest">
+        <item quantity="one">%1$d tramo de 1 minuto · el más antiguo: %2$s</item>
+        <item quantity="other">%1$d tramos de 1 minuto · el más antiguo: %2$s</item>
+    </plurals>
 </resources>

@@ -22,7 +22,7 @@ import java.util.Locale
 /**
  * Pantalla Clips, con dos pestañas:
  *  - Eventos: lo guardado con GUARDAR, la voz o un mando (no se borra nunca solo).
- *  - Últimos minutos: la grabación normal en bucle, que se va borrando. Desde aquí se puede guardar un tramo.
+ *  - Bucle: la grabación normal, que se va borrando (los más viejos primero). Desde aquí se puede guardar un tramo.
  */
 class GalleryActivity : AppCompatActivity() {
 
@@ -58,7 +58,15 @@ class GalleryActivity : AppCompatActivity() {
         // El tramo que se está grabando ahora mismo no se enseña (aún no está terminado)
         val recordingNow = DashcamController.activeFiles
         val list = if (showLoop) storage.loopSegments().filter { it !in recordingNow }.reversed() else storage.savedClips()
-        adapter.submit(list, showLoop, storage.loopUsedBytes(), storage.loopLimitBytes())
+        // En Bucle: cuántos tramos hay y de cuándo es el más viejo, para ver que se van borrando
+        val oldestText = if (showLoop && list.isNotEmpty()) {
+            val oldest = ClipNames.timeOf(list.last())
+            val sameDay = android.text.format.DateUtils.isToday(oldest)
+            val time = SimpleDateFormat(if (sameDay) "HH:mm" else "dd/MM HH:mm", Locale.getDefault())
+                .format(java.util.Date(oldest))
+            resources.getQuantityString(R.plurals.loop_oldest, list.size, list.size, time)
+        } else null
+        adapter.submit(list, showLoop, storage.loopUsedBytes(), storage.loopLimitBytes(), oldestText)
     }
 
     private fun confirmDelete(file: File) {
@@ -95,7 +103,7 @@ class GalleryActivity : AppCompatActivity() {
             .show()
     }
 
-    /** Pasa un tramo de "Últimos minutos" a "Eventos" para que no se borre. */
+    /** Pasa un tramo de "Bucle" a "Eventos" para que no se borre. */
     private fun keep(file: File) {
         val stamp = ClipNames.stampOf(file) ?: ClipStorage.stamp(file.lastModified())
         if (storage.protect(file, stamp, 2) != null) {
@@ -137,7 +145,12 @@ class ClipAdapter(
 
     private var loopLimit = 0L
 
-    fun submit(list: List<File>, showingLoop: Boolean, usedLoopBytes: Long = 0L, limitBytes: Long = 0L) {
+    private var loopOldest: String? = null
+
+    fun submit(
+        list: List<File>, showingLoop: Boolean, usedLoopBytes: Long = 0L, limitBytes: Long = 0L, oldest: String? = null,
+    ) {
+        loopOldest = oldest
         loopBytes = usedLoopBytes
         loopLimit = limitBytes
         items = if (showingLoop) list else ClipNames.eventGroups(list).flatMap { listOf(EventGroup(it)) + it }
@@ -178,7 +191,8 @@ class ClipAdapter(
             b.title.text = Brand.highlight(ctx.getString(R.string.tab_loop), ctx.getString(R.string.tab_loop_highlight))
             val gb = { bytes: Long -> String.format(java.util.Locale("es", "ES"), "%.1f", bytes / 1073741824.0) }
             b.subtitle.text = ctx.getString(R.string.loop_subtitle) + "\n" +
-                ctx.getString(R.string.loop_usage, gb(loopBytes), gb(loopLimit))
+                ctx.getString(R.string.loop_usage, gb(loopBytes), gb(loopLimit)) +
+                (loopOldest?.let { "\n" + it } ?: "")
             b.emptyText.setText(R.string.loop_empty)
         } else {
             b.kickerText.setText(R.string.gallery_kicker)

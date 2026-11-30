@@ -48,7 +48,7 @@
     <string name="gallery_subtitle">El que deses amb DESA, la veu, un comandament o la notificació. No s\'esborra mai sol.</string>
     <string name="back">Tornar</string>
     <string name="tab_events">Esdeveniments</string>
-    <string name="tab_loop">Últims minuts</string>
+    <string name="tab_loop">Bucle</string>
     <string name="loop_subtitle">Gravació normal: s\'esborra sola quan cal espai. Desa el que vulguis conservar.</string>
     <string name="loop_empty">Encara no hi ha gravació. Els trams d\'1 minut apareixeran aquí mentre graves.</string>
     <string name="keep">Desa</string>
@@ -169,7 +169,7 @@
     <string name="info_overlay_failed">Error en dibuixar les dades al vídeo: %1$s</string>
     <string name="info_wide_zoom">Gran angular activat (zoom %1$sx)</string>
     <string name="error_start_recording">No s\'ha pogut començar a gravar: %1$s</string>
-    <string name="info_stopped">Gravació aturada. L\'últim tros és a Clips › Últims minuts</string>
+    <string name="info_stopped">Gravació aturada. L\'últim tros és a Clips › Bucle</string>
     <string name="info_stopped_lost">Gravació aturada, però l\'últim tros no s\'ha pogut desar (codi %1$d)</string>
     <string name="error_repeated">La gravació ha fallat diverses vegades seguides (codi %1$d). Tanca i torna a obrir l\'app.</string>
     <string name="info_inside_failed">No s\'ha pogut gravar l\'interior: %1$s</string>
@@ -197,7 +197,7 @@
     <string name="promo_cta_blog">Llegir el blog</string>
     <string name="toast_moved_to_events">Desat a Esdeveniments</string>
     <string name="toast_move_failed">No s\'ha pogut desar</string>
-    <string name="tab_loop_highlight">minuts</string>
+    <string name="tab_loop_highlight">Bucle</string>
     <string name="gallery_title_highlight">desats</string>
     <string name="send_wait">Espera que acabi l\'enviament</string>
     <string name="send_heading">Envia-ho al canal</string>
@@ -314,12 +314,12 @@
     <string name="player_missing">Aquest clip ja no existeix</string>
     <string name="player_live">%1$s · %2$s</string>
     <string name="player_protected_note">Protegit: no s\'esborra mai sol.</string>
-    <string name="player_loop_note">A «Últims minuts»: s\'esborrarà sol quan calgui espai. Protegeix-lo si el vols conservar.</string>
+    <string name="player_loop_note">A «Bucle»: s\'esborrarà sol quan calgui espai. Protegeix-lo si el vols conservar.</string>
     <string name="player_no_gps">Aquest clip no té dades de GPS: el GPS estava desactivat (velocitat i coordenades desactivades a Configuració) o es va gravar amb una versió anterior de l\'app.</string>
     <string name="player_max_speed">Velocitat màxima: %d km/h</string>
     <string name="player_impact_line">Cop de %1$s g a les %2$s</string>
     <string name="player_unprotect_title">Vols desprotegir aquest clip?</string>
-    <string name="player_unprotect_text">Tornarà a «Últims minuts» i s\'esborrarà sol quan calgui espai. Si és antic, es pot esborrar de seguida.</string>
+    <string name="player_unprotect_text">Tornarà a «Bucle» i s\'esborrarà sol quan calgui espai. Si és antic, es pot esborrar de seguida.</string>
     <string name="player_unprotected_toast">Clip desprotegit</string>
     <string name="player_protected_toast">Clip protegit</string>
     <string name="player_export_no_permission">Sense permís no es pot desar a la galeria</string>
@@ -362,4 +362,8 @@
     <string name="player_protected">Protegit</string>
     <string name="player_report_title">Crea un informe de l\'incident (PDF)</string>
     <string name="player_report_desc">Data, hora, lloc, velocitat, cops i imatges del vídeo, a punt per enviar a l\'assegurança o a la policia.</string>
+    <plurals name="loop_oldest">
+        <item quantity="one">%1$d tram d\'1 minut · el més antic: %2$s</item>
+        <item quantity="other">%1$d trams d\'1 minut · el més antic: %2$s</item>
+    </plurals>
 </resources>

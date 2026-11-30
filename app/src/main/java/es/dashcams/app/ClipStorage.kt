@@ -90,7 +90,7 @@ class ClipStorage(context: Context) {
     }
 
     /**
-     * Quita la protección: el clip vuelve a «Últimos minutos» y el bucle lo borrará cuando haga
+     * Quita la protección: el clip vuelve a «Bucle» y el bucle lo borrará cuando haga
      * falta espacio (enseguida, si es más antiguo que lo que se está grabando y el espacio está lleno).
      */
     fun unprotect(clip: File): File? {

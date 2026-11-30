@@ -1056,6 +1056,7 @@ class MainActivity : AppCompatActivity(),
             .setTitle(R.string.limit_title)
             .setSingleChoiceItems(labels, current) { dialog, which ->
                 store.setLoopLimitGb(options[which])
+                dashcam.trimNow()
                 refreshSettings(s)
                 dialog.dismiss()
             }

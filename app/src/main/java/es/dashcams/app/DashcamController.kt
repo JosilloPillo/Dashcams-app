@@ -734,6 +734,9 @@ class DashcamController(
         }
     }
 
+    /** Aplica ya el límite del bucle (p. ej. al bajarlo en Ajustes), sin esperar al siguiente tramo. */
+    fun trimNow() = trim()
+
     private fun trim() {
         val keep = setOfNotNull(currentFile, lastFinished) + pendingProtection.keys +
             (insideTrack?.keepFiles ?: emptySet())
