@@ -366,4 +366,5 @@
         <item quantity="one">%1$d tramo de 1 minuto · o máis antigo: %2$s</item>
         <item quantity="other">%1$d tramos de 1 minuto · o máis antigo: %2$s</item>
     </plurals>
+    <string name="player_play_pause">Reproducir ou pausar</string>
 </resources>

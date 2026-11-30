@@ -366,4 +366,5 @@
         <item quantity="one">%1$d tram d\'1 minut · el més antic: %2$s</item>
         <item quantity="other">%1$d trams d\'1 minut · el més antic: %2$s</item>
     </plurals>
+    <string name="player_play_pause">Reprodueix o posa en pausa</string>
 </resources>

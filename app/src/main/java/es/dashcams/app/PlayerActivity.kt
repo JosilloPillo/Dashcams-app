@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.widget.SeekBar
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -39,6 +40,7 @@ class PlayerActivity : AppCompatActivity() {
     private var resumeAt = 0L
     private var speedIndex = 0
     private var busy = false
+    private var scrubbing = false
     private val ui = Handler(Looper.getMainLooper())
     private val clock = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
 
@@ -77,6 +79,30 @@ class PlayerActivity : AppCompatActivity() {
         binding.btnMap.setOnClickListener { openMap() }
         binding.btnOtherApp.setOnClickListener { ClipActions.openWithOtherApp(this, file) }
         binding.speedGraph.onSeek = { ms -> player?.seekTo(ms) }
+
+        // Play/pausa: lo único que va encima del vídeo. Tocar el vídeo lo vuelve a enseñar.
+        binding.btnPlay.setOnClickListener { togglePlay() }
+        binding.playerView.setOnClickListener { showPlayButton() }
+
+        // Barra de tiempo fuera del vídeo
+        binding.timeBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                binding.timeNow.text = formatTime(value.toLong())
+                player?.seekTo(value.toLong())
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) {
+                scrubbing = true
+                showPlayButton()
+            }
+
+            override fun onStopTrackingTouch(bar: SeekBar) {
+                scrubbing = false
+                player?.seekTo(bar.progress.toLong())
+                showPlayButton()
+            }
+        })
         binding.speedGraph.setData(track, clipStart)
         binding.routeView.setData(track)
 
@@ -122,6 +148,13 @@ class PlayerActivity : AppCompatActivity() {
         p.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_READY) updateProgress()
+                if (playbackState == Player.STATE_ENDED) showPlayButton()
+                updatePlayIcon()
+            }
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                updatePlayIcon()
+                showPlayButton()
             }
         })
         p.prepare()
@@ -133,6 +166,7 @@ class PlayerActivity : AppCompatActivity() {
 
     private fun releasePlayer() {
         ui.removeCallbacks(progress)
+        ui.removeCallbacks(hidePlay)
         player?.let {
             resumeAt = it.currentPosition
             it.release()
@@ -153,11 +187,58 @@ class PlayerActivity : AppCompatActivity() {
         val pos = p.currentPosition
         val duration = p.duration.takeIf { it > 0 } ?: 0L
         binding.speedGraph.update(pos, duration)
+        if (duration > 0 && binding.timeBar.max != duration.toInt()) {
+            binding.timeBar.max = duration.toInt()
+            binding.timeTotal.text = formatTime(duration)
+        }
+        if (!scrubbing) {
+            binding.timeBar.progress = pos.toInt()
+            binding.timeNow.text = formatTime(pos)
+        }
         val now = clipStart + pos
         binding.routeView.update(now)
         val point = track?.pointAt(now)?.takeIf { kotlin.math.abs(it.time - now) < 5_000L }
         val speed = if (point != null && point.kmh >= 0f) "${point.kmh.toInt()} km/h" else "-- km/h"
         binding.liveText.text = getString(R.string.player_live, clock.format(Date(now)), speed)
+    }
+
+    private fun togglePlay() {
+        val p = player ?: return
+        when {
+            p.playbackState == Player.STATE_ENDED -> {
+                p.seekTo(0)
+                p.play()
+            }
+            p.isPlaying -> p.pause()
+            else -> p.play()
+        }
+    }
+
+    private fun updatePlayIcon() {
+        val playing = player?.isPlaying == true
+        binding.btnPlay.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+    }
+
+    /** Enseña el play/pausa; si se está reproduciendo, se esconde solo a los 2,5 s. */
+    private fun showPlayButton() {
+        ui.removeCallbacks(hidePlay)
+        binding.btnPlay.animate().cancel()
+        binding.btnPlay.alpha = 1f
+        binding.btnPlay.visibility = android.view.View.VISIBLE
+        if (player?.isPlaying == true) ui.postDelayed(hidePlay, 2_500L)
+    }
+
+    private val hidePlay = Runnable {
+        if (player?.isPlaying == true && !scrubbing) {
+            binding.btnPlay.animate().alpha(0f).setDuration(250)
+                .withEndAction { binding.btnPlay.visibility = android.view.View.GONE }
+                .start()
+        }
+    }
+
+    private fun formatTime(ms: Long): String {
+        val s = ms / 1000
+        return String.format(Locale.US, "%d:%02d", s / 60, s % 60)
     }
 
     private fun cycleSpeed() {

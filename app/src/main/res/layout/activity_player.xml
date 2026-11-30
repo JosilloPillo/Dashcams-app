@@ -28,8 +28,8 @@
 
             <ImageButton
                 android:id="@+id/btnBack"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
                 android:background="@drawable/bg_pill_button"
                 android:contentDescription="@string/back"
                 android:src="@drawable/ic_back" />
@@ -49,7 +49,7 @@
                     android:fontFamily="@font/barlow_condensed_bold"
                     android:maxLines="1"
                     android:textColor="@android:color/white"
-                    android:textSize="26sp" />
+                    android:textSize="22sp" />
 
                 <TextView
                     android:id="@+id/subtitle"
@@ -64,11 +64,11 @@
 
             <ImageButton
                 android:id="@+id/btnShareTop"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
                 android:background="@drawable/bg_pill_button"
                 android:contentDescription="@string/share"
-                android:padding="12dp"
+                android:padding="11dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_share" />
         </LinearLayout>
@@ -85,39 +85,97 @@
                 android:background="@android:color/black"
                 app:resize_mode="fit"
                 app:show_buffering="when_playing"
-                app:use_controller="true" />
+                app:use_controller="false" />
+
+            <!-- Encima del vídeo solo va el play/pausa (se esconde solo mientras se reproduce) -->
+            <ImageButton
+                android:id="@+id/btnPlay"
+                android:layout_width="60dp"
+                android:layout_height="60dp"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_play_button"
+                android:contentDescription="@string/player_play_pause"
+                android:padding="16dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_pause" />
 
             <TextView
                 android:id="@+id/liveText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="top|end"
-                android:layout_margin="10dp"
+                android:layout_margin="8dp"
                 android:background="@drawable/bg_pill_dark"
                 android:fontFamily="@font/barlow_condensed_bold"
-                android:paddingStart="14dp"
-                android:paddingTop="4dp"
-                android:paddingEnd="14dp"
-                android:paddingBottom="5dp"
+                android:paddingStart="10dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="3dp"
                 android:textColor="@android:color/white"
-                android:textSize="18sp" />
+                android:textSize="14sp" />
         </FrameLayout>
+
+        <!-- Barra de tiempo, fuera del vídeo: momento actual · línea amarilla · duración -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/timeNow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/public_sans_semibold"
+                android:minWidth="36dp"
+                android:text="0:00"
+                android:textColor="@android:color/white"
+                android:textSize="13sp" />
+
+            <SeekBar
+                android:id="@+id/timeBar"
+                android:layout_width="0dp"
+                android:layout_height="32dp"
+                android:layout_weight="1"
+                android:maxHeight="4dp"
+                android:minHeight="4dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:progressDrawable="@drawable/seek_track"
+                android:splitTrack="false"
+                android:thumb="@drawable/seek_thumb"
+                android:thumbOffset="11dp" />
+
+            <TextView
+                android:id="@+id/timeTotal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/public_sans_semibold"
+                android:gravity="end"
+                android:minWidth="36dp"
+                android:text="0:00"
+                android:textColor="@color/texto_suave"
+                android:textSize="12sp" />
+        </LinearLayout>
 
         <!-- Controles finos: fotograma anterior · velocidad · fotograma siguiente -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="4dp"
             android:gravity="center"
             android:orientation="horizontal">
 
             <ImageButton
                 android:id="@+id/btnFrameBack"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
                 android:background="@drawable/bg_pill_button"
                 android:contentDescription="@string/player_frame_back"
-                android:padding="14dp"
+                android:padding="11dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_frame_prev" />
 
@@ -125,24 +183,25 @@
                 android:id="@+id/btnSpeed"
                 style="@style/Dashcams.Pill"
                 android:layout_width="wrap_content"
-                android:layout_height="52dp"
-                android:layout_marginStart="18dp"
-                android:layout_marginEnd="18dp"
+                android:layout_height="38dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
                 android:background="@drawable/bg_tab_selected"
                 android:contentDescription="@string/player_speed_cd"
                 android:fontFamily="@font/barlow_condensed_bold"
-                android:minWidth="84dp"
+                android:minHeight="38dp"
+                android:minWidth="68dp"
                 android:text="1×"
                 android:textColor="@color/azul_marino"
-                android:textSize="20sp" />
+                android:textSize="17sp" />
 
             <ImageButton
                 android:id="@+id/btnFrameNext"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
                 android:background="@drawable/bg_pill_button"
                 android:contentDescription="@string/player_frame_next"
-                android:padding="14dp"
+                android:padding="11dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_frame_next" />
         </LinearLayout>
@@ -152,7 +211,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="16dp"
             android:layout_marginEnd="16dp"
             android:orientation="horizontal">
 
@@ -166,13 +225,13 @@
             android:focusable="true"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:paddingTop="14dp"
-            android:paddingBottom="17dp">
+            android:paddingTop="10dp"
+            android:paddingBottom="14dp">
 
             <ImageView
                 android:id="@+id/protectIcon"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_lock_open"
                 app:tint="@color/azul_marino" />
@@ -181,7 +240,7 @@
                 android:id="@+id/protectLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/public_sans_semibold"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -189,7 +248,7 @@
                 android:paddingEnd="4dp"
                 android:text="@string/player_protect"
                 android:textColor="@color/azul_marino"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -203,12 +262,12 @@
             android:focusable="true"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:paddingTop="14dp"
-            android:paddingBottom="17dp">
+            android:paddingTop="10dp"
+            android:paddingBottom="14dp">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_download"
                 app:tint="@color/azul_marino" />
@@ -216,7 +275,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/public_sans_semibold"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -224,7 +283,7 @@
                 android:paddingEnd="4dp"
                 android:text="@string/player_tile_gallery"
                 android:textColor="@color/azul_marino"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -238,12 +297,12 @@
             android:focusable="true"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:paddingTop="14dp"
-            android:paddingBottom="17dp">
+            android:paddingTop="10dp"
+            android:paddingBottom="14dp">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_share"
                 app:tint="@color/azul_marino" />
@@ -251,7 +310,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/public_sans_semibold"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -259,7 +318,7 @@
                 android:paddingEnd="4dp"
                 android:text="@string/share"
                 android:textColor="@color/azul_marino"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -273,12 +332,12 @@
             android:focusable="true"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:paddingTop="14dp"
-            android:paddingBottom="17dp">
+            android:paddingTop="10dp"
+            android:paddingBottom="14dp">
 
             <ImageView
-                android:layout_width="28dp"
-                android:layout_height="28dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_place"
                 app:tint="@color/azul_marino" />
@@ -286,7 +345,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="4dp"
                 android:fontFamily="@font/public_sans_semibold"
                 android:maxLines="1"
                 android:ellipsize="end"
@@ -294,7 +353,7 @@
                 android:paddingEnd="4dp"
                 android:text="@string/player_tile_map"
                 android:textColor="@color/azul_marino"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
         </LinearLayout>
 
@@ -327,7 +386,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
-                android:minHeight="64dp"
+                android:minHeight="56dp"
                 android:orientation="horizontal"
                 android:paddingStart="16dp"
                 android:paddingTop="12dp"
@@ -335,13 +394,13 @@
                 android:paddingBottom="12dp">
 
                 <FrameLayout
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="@drawable/bg_circle_gradient">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_report"
@@ -361,7 +420,7 @@
                         android:fontFamily="@font/barlow_condensed_bold"
                         android:text="@string/player_report_title"
                         android:textColor="@color/azul_marino"
-                        android:textSize="21sp" />
+                        android:textSize="18sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
@@ -370,7 +429,7 @@
                         android:fontFamily="@font/public_sans_regular"
                         android:text="@string/player_report_desc"
                         android:textColor="@color/marino_suave"
-                        android:textSize="13sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <ImageView
@@ -443,7 +502,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
-                android:minHeight="64dp"
+                android:minHeight="56dp"
                 android:orientation="horizontal"
                 android:paddingStart="16dp"
                 android:paddingTop="12dp"
@@ -451,13 +510,13 @@
                 android:paddingBottom="12dp">
 
                 <FrameLayout
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="@drawable/bg_icon_circle_navy">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_open_in_new"
@@ -477,7 +536,7 @@
                         android:fontFamily="@font/barlow_condensed_bold"
                         android:text="@string/player_other_app"
                         android:textColor="@color/azul_marino"
-                        android:textSize="21sp" />
+                        android:textSize="18sp" />
                 </LinearLayout>
 
                 <ImageView
@@ -502,7 +561,7 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center_vertical"
-                android:minHeight="64dp"
+                android:minHeight="56dp"
                 android:orientation="horizontal"
                 android:paddingStart="16dp"
                 android:paddingTop="12dp"
@@ -510,13 +569,13 @@
                 android:paddingBottom="12dp">
 
                 <FrameLayout
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
                     android:background="@drawable/bg_icon_circle_red">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="19dp"
+                        android:layout_height="19dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_delete"
@@ -536,7 +595,7 @@
                         android:fontFamily="@font/barlow_condensed_bold"
                         android:text="@string/delete"
                         android:textColor="@color/rojo_marca"
-                        android:textSize="21sp" />
+                        android:textSize="18sp" />
                 </LinearLayout>
 
                 <ImageView

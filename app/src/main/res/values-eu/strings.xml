@@ -366,4 +366,5 @@
         <item quantity="one">Minutu bateko zati %1$d · zaharrena: %2$s</item>
         <item quantity="other">Minutu bateko %1$d zati · zaharrena: %2$s</item>
     </plurals>
+    <string name="player_play_pause">Erreproduzitu edo pausatu</string>
 </resources>

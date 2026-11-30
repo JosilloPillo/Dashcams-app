@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Botón de play/pausa encima del vídeo: círculo azul marino translúcido -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#40FFFFFF">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#B312132A" />
+            <stroke android:width="1.5dp" android:color="@color/pastilla_borde" />
+        </shape>
+    </item>
+</ripple>
