@@ -377,4 +377,21 @@
     <string name="player_speed_help">Toca o arrastra en la gráfica para ir a ese momento del vídeo. Las líneas rojas son golpes detectados.</string>
     <string name="player_loop_short">En el bucle: se borrará solo. Protégelo para conservarlo.</string>
     <string name="bubble_removed">Botón flotante quitado. Volverá la próxima vez que salgas de la app grabando (o apágalo en Ajustes).</string>
+    <string name="settings_driving">Conducción</string>
+    <string name="settings_double_tap">Doble toque en la pantalla para guardar</string>
+    <string name="settings_guard">Protección contra toques</string>
+    <string name="settings_speak">Avisos hablados</string>
+    <string name="driving_note">Doble toque: dos toques seguidos en cualquier parte de la imagen guardan el clip, también con la pantalla en negro. Protección contra toques: tapa los botones para que un roce no pare la grabación ni abra nada; mantén pulsado para desbloquear (se bloquea sola a los 20 s). Avisos hablados: la app dice «Clip guardado», «Golpe detectado»… con la voz del móvil, y la música baja un momento.</string>
+    <string name="guard_locked">Pantalla bloqueada</string>
+    <string name="guard_hint">Doble toque: guardar · Mantén pulsado: desbloquear</string>
+    <string name="guard_hint_no_double">Mantén pulsado para desbloquear</string>
+    <string name="guard_unlocked">Desbloqueada: se bloquea sola a los 20 s</string>
+    <string name="say_saved">Clip guardado</string>
+    <string name="say_impact">Golpe detectado. Clip guardado</string>
+    <string name="say_stopped">Grabación parada</string>
+    <string name="say_started">Grabando</string>
+    <string name="say_battery">Batería casi agotada. Grabación parada</string>
+    <string name="say_heat">El móvil está muy caliente. Grabación en pausa</string>
+    <string name="say_heat_resume">Grabación reanudada</string>
+    <string name="say_park">¿Sigues grabando?</string>
 </resources>

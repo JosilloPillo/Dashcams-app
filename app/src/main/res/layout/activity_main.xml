@@ -190,6 +190,49 @@
                 android:textSize="14sp" />
         </LinearLayout>
 
+        <!-- ===== Protección contra toques: tapa los botones. Doble toque guarda, mantener pulsado
+             desbloquea (se vuelve a bloquear sola a los 20 s sin tocar). ===== -->
+        <FrameLayout
+            android:id="@+id/guardLayer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/guardPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|center_horizontal"
+                android:layout_marginTop="64dp"
+                android:background="@drawable/bg_pill_dark"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="14dp"
+                android:paddingTop="7dp"
+                android:paddingEnd="16dp"
+                android:paddingBottom="7dp">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_lock"
+                    app:tint="@color/amarillo" />
+
+                <TextView
+                    android:id="@+id/guardText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:fontFamily="@font/public_sans_semibold"
+                    android:text="@string/guard_locked"
+                    android:textColor="@android:color/white"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </FrameLayout>
+
         <!-- ===== Banner de Dashcams España al abrir la app (la grabación sigue debajo) ===== -->
         <FrameLayout
             android:id="@+id/promo"

@@ -39,6 +39,13 @@
         android:name="android.hardware.microphone"
         android:required="false" />
 
+    <!-- Avisos hablados: Android 11+ exige declarar que se usa el motor de voz del móvil -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

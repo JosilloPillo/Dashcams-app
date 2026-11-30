@@ -318,6 +318,42 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
+        <!-- ===== Conducción ===== -->
+        <TextView
+            style="@style/Dashcams.SettingsSection"
+            android:tag="section"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_driving" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchDoubleTap"
+            style="@style/Dashcams.SettingsSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_double_tap" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchGuard"
+            style="@style/Dashcams.SettingsSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_guard" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/switchSpeak"
+            style="@style/Dashcams.SettingsSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/settings_speak" />
+
+        <TextView
+            style="@style/Dashcams.SettingsNote"
+            android:tag="help"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/driving_note" />
+
         <!-- ===== Voz ===== -->
         <TextView
             style="@style/Dashcams.SettingsSection"

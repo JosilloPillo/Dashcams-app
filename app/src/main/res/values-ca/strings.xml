@@ -376,4 +376,21 @@
     <string name="player_speed_help">Toca o arrossega a la gràfica per anar a aquest moment del vídeo. Les línies vermelles són cops detectats.</string>
     <string name="player_loop_short">Al bucle: s\'esborrarà sol. Protegeix-lo per conservar-lo.</string>
     <string name="bubble_removed">Botó flotant tret. Tornarà la propera vegada que surtis de l\'app gravant (o desactiva\'l a Ajustos).</string>
+    <string name="settings_driving">Conducció</string>
+    <string name="settings_double_tap">Doble toc a la pantalla per desar</string>
+    <string name="settings_guard">Protecció contra tocs</string>
+    <string name="settings_speak">Avisos parlats</string>
+    <string name="driving_note">Doble toc: dos tocs seguits a qualsevol part de la imatge desen el clip, també amb la pantalla en negre. Protecció contra tocs: tapa els botons perquè un frec no aturi la gravació ni obri res; mantén premut per desbloquejar (es bloqueja sola als 20 s). Avisos parlats: l\'app diu «Clip desat», «Cop detectat»… amb la veu del mòbil, i la música baixa un moment.</string>
+    <string name="guard_locked">Pantalla bloquejada</string>
+    <string name="guard_hint">Doble toc: desar · Mantén premut: desbloquejar</string>
+    <string name="guard_hint_no_double">Mantén premut per desbloquejar</string>
+    <string name="guard_unlocked">Desbloquejada: es bloqueja sola als 20 s</string>
+    <string name="say_saved">Clip desat</string>
+    <string name="say_impact">Cop detectat. Clip desat</string>
+    <string name="say_stopped">Gravació aturada</string>
+    <string name="say_started">Gravant</string>
+    <string name="say_battery">Bateria gairebé esgotada. Gravació aturada</string>
+    <string name="say_heat">El mòbil està molt calent. Gravació en pausa</string>
+    <string name="say_heat_resume">Gravació represa</string>
+    <string name="say_park">Continues gravant?</string>
 </resources>

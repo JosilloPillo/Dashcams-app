@@ -376,4 +376,21 @@
     <string name="player_speed_help">Ukitu edo arrastatu grafikoan bideoaren une horretara joateko. Lerro gorriak antzemandako kolpeak dira.</string>
     <string name="player_loop_short">Begiztan: bere kabuz ezabatuko da. Babestu gordetzeko.</string>
     <string name="bubble_removed">Botoi flotatzailea kendu da. Grabatzen ari zarela aplikaziotik irteten zaren hurrengoan itzuliko da (edo desaktibatu Ezarpenetan).</string>
+    <string name="settings_driving">Gidatzea</string>
+    <string name="settings_double_tap">Ukitu bikoitza pantailan gordetzeko</string>
+    <string name="settings_guard">Ukituen aurkako babesa</string>
+    <string name="settings_speak">Ahozko abisuak</string>
+    <string name="driving_note">Ukitu bikoitza: irudiko edozein lekutan jarraian bi aldiz ukituz gero klipa gordetzen da, pantaila beltzean ere bai. Ukituen aurkako babesa: botoiak estaltzen ditu, igurtzi batek grabazioa geldi ez dezan edo ezer ireki ez dezan; luze sakatu desblokeatzeko (20 s-ren buruan bere kabuz blokeatzen da). Ahozko abisuak: aplikazioak «Klipa gorde da», «Kolpea antzeman da»… esaten du mugikorraren ahotsarekin, eta musika une batez jaisten da.</string>
+    <string name="guard_locked">Pantaila blokeatuta</string>
+    <string name="guard_hint">Ukitu bikoitza: gorde · Luze sakatu: desblokeatu</string>
+    <string name="guard_hint_no_double">Luze sakatu desblokeatzeko</string>
+    <string name="guard_unlocked">Desblokeatuta: 20 s-ren buruan blokeatuko da</string>
+    <string name="say_saved">Klipa gorde da</string>
+    <string name="say_impact">Kolpea antzeman da. Klipa gorde da</string>
+    <string name="say_stopped">Grabazioa geldituta</string>
+    <string name="say_started">Grabatzen</string>
+    <string name="say_battery">Bateria ia agortuta. Grabazioa geldituta</string>
+    <string name="say_heat">Mugikorra oso bero dago. Grabazioa pausatuta</string>
+    <string name="say_heat_resume">Grabazioa berriro hasi da</string>
+    <string name="say_park">Grabatzen jarraitzen duzu?</string>
 </resources>

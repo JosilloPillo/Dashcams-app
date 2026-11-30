@@ -18,6 +18,7 @@ import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.graphics.Color
+import android.view.GestureDetector
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -55,6 +56,12 @@ class MainActivity : AppCompatActivity(),
     private lateinit var voice: VoiceCommand
     private lateinit var location: LocationTracker
     private lateinit var impact: ImpactSensor
+    private lateinit var speaker: Speaker
+
+    // Modo conducción
+    private var doubleTapOn = true
+    private var guardOn = false
+    private var guardUnlocked = false
 
     /** La cámara va ligada a esto y no a la pantalla, para poder seguir grabando en segundo plano. */
     private val cameraLifecycle = CameraLifecycle()
@@ -182,6 +189,7 @@ class MainActivity : AppCompatActivity(),
             if (!charging && batteryLevel in 0..2 && dashcam.isLoopRunning) {
                 dashcam.stopLoop()
                 Toast.makeText(context, getString(R.string.toast_battery_low), Toast.LENGTH_LONG).show()
+                speaker.say(getString(R.string.say_battery))
             }
         }
     }
@@ -249,6 +257,10 @@ class MainActivity : AppCompatActivity(),
         location = LocationTracker(this)
         impact = ImpactSensor(this) { g -> onImpact(g) }
         impact.level = ImpactSensor.Level.fromName(prefs.getString(KEY_IMPACT, null))
+        speaker = Speaker(this)
+        speaker.enabled = prefs.getBoolean(KEY_SPEAK, false)
+        doubleTapOn = prefs.getBoolean(KEY_DOUBLE_TAP, true)
+        guardOn = prefs.getBoolean(KEY_GUARD, false)
 
         dashcam.soundOn = prefs.getBoolean(KEY_SOUND, true) // sonido activado por defecto
         dashcam.setInitialCamera(savedCameraMode())
@@ -280,7 +292,8 @@ class MainActivity : AppCompatActivity(),
             startActivity(Intent(this, GalleryActivity::class.java))
         }
         binding.btnDark.setOnClickListener { setDarkMode(true) }
-        binding.darkOverlay.setOnClickListener { setDarkMode(false) }
+        setupTouchGestures()
+        applyGuard()
         ui.postDelayed(parkCheck, PARK_CHECK_MS)
 
         // Temperatura y reloj interno: funcionan también con la app en segundo plano
@@ -394,6 +407,7 @@ class MainActivity : AppCompatActivity(),
         voice.release()
         location.stop()
         impact.stop()
+        speaker.release()
         cameraLifecycle.destroy()
         stopBackgroundService()
         soundPool.release()
@@ -490,6 +504,89 @@ class MainActivity : AppCompatActivity(),
     override fun onUserInteraction() {
         super.onUserInteraction()
         restartAutoDark()
+        if (guardUnlocked) {
+            ui.removeCallbacks(relockGuard)
+            ui.postDelayed(relockGuard, GUARD_RELOCK_MS)
+        }
+    }
+
+    // ---- Modo conducción: doble toque, protección contra toques ----
+
+    /**
+     * Detector de toques: [single] para un toque suelto, doble toque guarda (si está activado),
+     * [long] para mantener pulsado.
+     */
+    private fun tapDetector(single: () -> Unit, long: (() -> Unit)? = null) =
+        GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: android.view.MotionEvent): Boolean = true
+            override fun onSingleTapUp(e: android.view.MotionEvent): Boolean {
+                if (!doubleTapOn) single()
+                return true
+            }
+            override fun onSingleTapConfirmed(e: android.view.MotionEvent): Boolean {
+                if (doubleTapOn) single()
+                return true
+            }
+            override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
+                if (doubleTapOn) doubleTapSave() else single()
+                return true
+            }
+            override fun onLongPress(e: android.view.MotionEvent) {
+                long?.invoke()
+            }
+        })
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun setupTouchGestures() {
+        // Imagen de la cámara: doble toque en cualquier sitio guarda
+        val preview = tapDetector(single = {})
+        binding.previewView.setOnTouchListener { _, e -> preview.onTouchEvent(e); true }
+        // Pantalla en negro: un toque la quita; doble toque guarda sin encenderla
+        val dark = tapDetector(single = { setDarkMode(false) })
+        binding.darkOverlay.setOnTouchListener { _, e -> dark.onTouchEvent(e); true }
+        // Protección: un toque solo avisa; doble toque guarda; mantener pulsado desbloquea
+        val guard = tapDetector(single = { guardHint() }, long = { unlockGuard() })
+        binding.guardLayer.setOnTouchListener { _, e -> guard.onTouchEvent(e); true }
+    }
+
+    private fun doubleTapSave() {
+        saveEvent()
+        restartAutoDark()
+    }
+
+    /** Enseña u oculta la capa que tapa los botones según los ajustes. */
+    private fun applyGuard() {
+        binding.guardLayer.isVisible = guardOn && !guardUnlocked
+        binding.guardText.setText(R.string.guard_locked)
+        if (!guardOn) {
+            guardUnlocked = false
+            ui.removeCallbacks(relockGuard)
+        }
+    }
+
+    private fun guardHint() {
+        binding.guardText.setText(if (doubleTapOn) R.string.guard_hint else R.string.guard_hint_no_double)
+        Brand.bump(binding.guardPill)
+        ui.removeCallbacks(resetGuardText)
+        ui.postDelayed(resetGuardText, 3_000L)
+    }
+
+    private val resetGuardText = Runnable { binding.guardText.setText(R.string.guard_locked) }
+
+    private fun unlockGuard() {
+        guardUnlocked = true
+        applyGuard()
+        Toast.makeText(this, R.string.guard_unlocked, Toast.LENGTH_SHORT).show()
+        ui.removeCallbacks(relockGuard)
+        ui.postDelayed(relockGuard, GUARD_RELOCK_MS)
+    }
+
+    /** Se vuelve a bloquear sola tras un rato sin tocar la pantalla. */
+    private val relockGuard = Runnable {
+        if (guardOn && guardUnlocked) {
+            guardUnlocked = false
+            applyGuard()
+        }
     }
 
     override fun onVoiceState(listening: Boolean, message: String?) {
@@ -552,7 +649,9 @@ class MainActivity : AppCompatActivity(),
     /** [impactG]: lo ha guardado el detector de golpes (fuerza en g). */
     private fun saveEvent(impactG: Float? = null) {
         if (dashcam.saveEvent()) {
-            if (beepOn && beepId != 0) soundPool.play(beepId, 1f, 1f, 1, 0, 1f)
+            // Aviso hablado si está activado; si no (o la voz aún no está lista), el pitido
+            val said = speaker.say(getString(if (impactG != null) R.string.say_impact else R.string.say_saved))
+            if (!said && beepOn && beepId != 0) soundPool.play(beepId, 1f, 1f, 1, 0, 1f)
             if (impactG != null) {
                 binding.savedChipTitle.setText(R.string.impact_chip_title)
                 binding.savedChipText.text = getString(
@@ -587,12 +686,14 @@ class MainActivity : AppCompatActivity(),
             pausedForHeat = false
             userStopped = true
             dashcam.stopLoop(report = true)
+            speaker.say(getString(R.string.say_stopped))
         } else if (batteryTemp >= HEAT_STOP_C) {
             Toast.makeText(this, getString(R.string.toast_too_hot), Toast.LENGTH_LONG).show()
         } else {
             pausedForHeat = false
             userStopped = false
             dashcam.startLoop()
+            speaker.say(getString(R.string.say_started))
         }
         syncVoice()
         syncImpact()
@@ -759,6 +860,25 @@ class MainActivity : AppCompatActivity(),
                 Brand.bump(view)
             }
         }
+        // Conducción
+        s.switchDoubleTap.setOnCheckedChangeListener { _, on ->
+            doubleTapOn = on
+            prefs.edit().putBoolean(KEY_DOUBLE_TAP, on).apply()
+        }
+        s.switchGuard.setOnCheckedChangeListener { _, on ->
+            if (on == guardOn) return@setOnCheckedChangeListener
+            guardOn = on
+            guardUnlocked = false
+            prefs.edit().putBoolean(KEY_GUARD, on).apply()
+            applyGuard()
+        }
+        s.switchSpeak.setOnCheckedChangeListener { _, on ->
+            if (on == speaker.enabled) return@setOnCheckedChangeListener
+            speaker.enabled = on
+            prefs.edit().putBoolean(KEY_SPEAK, on).apply()
+            // Para oír cómo suena (la voz tarda un momento en cargarse la primera vez)
+            if (on) ui.postDelayed({ speaker.say(getString(R.string.say_saved)) }, 900L)
+        }
         s.switchVoice.setOnCheckedChangeListener { _, on ->
             if (on == voiceOn) return@setOnCheckedChangeListener
             setVoice(on)
@@ -872,6 +992,10 @@ class MainActivity : AppCompatActivity(),
             impact.level == ImpactSensor.Level.HIGH -> getString(R.string.impact_high) + ". " + getString(R.string.impact_note_on)
             else -> getString(R.string.impact_medium) + ". " + getString(R.string.impact_note_on)
         }
+
+        s.switchDoubleTap.isChecked = doubleTapOn
+        s.switchGuard.isChecked = guardOn
+        s.switchSpeak.isChecked = speaker.enabled
 
         s.switchVoice.isChecked = voiceOn
         s.phraseGroup.check(
@@ -1300,6 +1424,7 @@ class MainActivity : AppCompatActivity(),
         if (batteryTemp >= HEAT_STOP_C && dashcam.isLoopRunning) {
             pausedForHeat = true
             dashcam.stopLoop()
+            speaker.say(getString(R.string.say_heat))
             Toast.makeText(
                 this,
                 getString(R.string.toast_heat_stop, String.format(spanish, "%.0f", batteryTemp)),
@@ -1309,6 +1434,7 @@ class MainActivity : AppCompatActivity(),
             pausedForHeat = false
             if (dashcam.isCameraReady && !userStopped && cameraLifecycle.isActive) dashcam.startLoop()
             Toast.makeText(this, getString(R.string.toast_heat_resume), Toast.LENGTH_SHORT).show()
+            speaker.say(getString(R.string.say_heat_resume))
         }
         updateStatus()
     }
@@ -1396,6 +1522,7 @@ class MainActivity : AppCompatActivity(),
 
     private fun askParked(reason: String) {
         parkAsked = true
+        speaker.say(getString(R.string.say_park))
         val title = getString(R.string.park_title)
         val text = getString(R.string.park_text, reason)
         if (visible) {
@@ -1495,6 +1622,10 @@ class MainActivity : AppCompatActivity(),
         private const val KEY_VOICE = "voz"
         private const val KEY_PHRASE = "frase_voz"
         private const val KEY_IMPACT = "golpe_sensibilidad"
+        private const val KEY_DOUBLE_TAP = "doble_toque"
+        private const val KEY_GUARD = "proteccion_toques"
+        private const val KEY_SPEAK = "avisos_hablados"
+        private const val GUARD_RELOCK_MS = 20_000L
         private const val KEY_BACKGROUND = "segundo_plano"
         private const val KEY_BUBBLE = "boton_flotante"
         private const val KEY_INSIDE_CORNER = "esquina_interior"
