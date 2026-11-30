@@ -22,7 +22,8 @@ object Promos {
         Promo("clips", R.drawable.promo_clips, R.string.promo_cta_send, null),
         Promo("youtube", R.drawable.promo_youtube, R.string.promo_cta_channel, Links.YOUTUBE),
         Promo("comparador", R.drawable.promo_comparador, R.string.promo_cta_compare, "https://dashcams.es/mejores-dashcams"),
-        Promo("tienda", R.drawable.promo_tienda, R.string.promo_cta_shop, Links.SHOP),
+        // Banner de la tienda guardado para más adelante (la imagen sigue en drawable: promo_tienda)
+        // Promo("tienda", R.drawable.promo_tienda, R.string.promo_cta_shop, Links.SHOP),
         Promo("blog", R.drawable.promo_blog, R.string.promo_cta_blog, "https://dashcams.es/blog"),
     )
 
