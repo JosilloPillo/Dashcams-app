@@ -415,4 +415,6 @@
     <string name="contact_subject">App Dashcams España</string>
     <string name="contact_no_mail">No hay ninguna app de correo. Escríbenos a info@dashcams.es</string>
     <string name="share_app_text">Convierte tu móvil viejo en una dashcam con la app gratis de Dashcams España: %s</string>
+    <string name="storage_saved">Guardados %s</string>
+    <string name="storage_free">%s libres</string>
 </resources>

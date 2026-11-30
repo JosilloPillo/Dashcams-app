@@ -66,7 +66,8 @@ class GalleryActivity : AppCompatActivity() {
                 .format(java.util.Date(oldest))
             resources.getQuantityString(R.plurals.loop_oldest, list.size, list.size, time)
         } else null
-        adapter.submit(list, showLoop, storage.loopUsedBytes(), storage.loopLimitBytes(), oldestText)
+        val saved = storage.savedClips().sumOf { it.length() }
+        adapter.submit(list, showLoop, storage.loopUsedBytes(), storage.loopLimitBytes(), oldestText, saved, storage.freeBytes())
     }
 
     private fun confirmDelete(file: File) {
@@ -146,13 +147,18 @@ class ClipAdapter(
     private var loopLimit = 0L
 
     private var loopOldest: String? = null
+    private var savedBytes = 0L
+    private var freeBytes = 0L
     /** La explicación de la cabecera solo se ve al pulsar «?». */
     private var helpOpen = false
 
     fun submit(
         list: List<File>, showingLoop: Boolean, usedLoopBytes: Long = 0L, limitBytes: Long = 0L, oldest: String? = null,
+        savedBytesTotal: Long = 0L, freeBytesNow: Long = 0L,
     ) {
         loopOldest = oldest
+        savedBytes = savedBytesTotal
+        freeBytes = freeBytesNow
         loopBytes = usedLoopBytes
         loopLimit = limitBytes
         items = if (showingLoop) list else ClipNames.eventGroups(list).flatMap { listOf(EventGroup(it)) + it }
@@ -191,10 +197,8 @@ class ClipAdapter(
         if (loop) {
             b.kickerText.setText(R.string.tab_loop)
             b.title.text = Brand.highlight(ctx.getString(R.string.tab_loop), ctx.getString(R.string.tab_loop_highlight))
-            val gb = { bytes: Long -> String.format(java.util.Locale("es", "ES"), "%.1f", bytes / 1073741824.0) }
             b.subtitle.text = ctx.getString(R.string.loop_subtitle)
-            b.info.text = ctx.getString(R.string.loop_usage, gb(loopBytes), gb(loopLimit)) +
-                (loopOldest?.let { "\n" + it } ?: "")
+            b.info.text = loopOldest ?: ""
             b.emptyText.setText(R.string.loop_empty)
         } else {
             b.kickerText.setText(R.string.gallery_kicker)
@@ -202,7 +206,8 @@ class ClipAdapter(
             b.subtitle.setText(R.string.gallery_subtitle)
             b.emptyText.setText(R.string.gallery_empty)
         }
-        b.info.isVisible = loop
+        b.info.isVisible = loop && loopOldest != null
+        bindStorage(b)
         b.subtitle.isVisible = helpOpen
         b.btnHelp.setBackgroundResource(if (helpOpen) R.drawable.bg_tab_selected else R.drawable.bg_pill_button)
         b.btnHelp.setTextColor(
@@ -230,6 +235,47 @@ class ClipAdapter(
             Brand.enter(b.kicker, delayMs = 50, fromDp = -12f, durationMs = 400)
             Brand.enter(b.title, delayMs = 150, fromDp = 20f)
         }
+    }
+
+    /** Tarjeta de almacenamiento: bucle ocupado / límite, guardados y espacio libre del móvil. */
+    private fun bindStorage(b: ItemGalleryHeaderBinding) {
+        val ctx = b.root.context
+        val title = android.text.SpannableStringBuilder()
+            .append(ctx.getString(R.string.tab_loop)).append("  ").append(size(loopBytes))
+        val start = title.length
+        title.append(" / ").append(size(loopLimit))
+        title.setSpan(
+            android.text.style.ForegroundColorSpan(ContextCompat.getColor(ctx, R.color.texto_suave)),
+            start, title.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+        )
+        b.storageTitle.text = title
+        // Cuánto cabe en el bucle (unos 7 min por GB en Full HD)
+        val minutes = loopLimit / ClipStorage.GB * 7
+        b.storageTime.text = if (minutes >= 60) {
+            "≈ " + String.format(java.util.Locale("es", "ES"), "%.1f h", minutes / 60.0)
+        } else {
+            "≈ $minutes min"
+        }
+        b.storageSavedText.text = ctx.getString(R.string.storage_saved, size(savedBytes))
+        b.storageFreeText.text = ctx.getString(R.string.storage_free, size(freeBytes))
+
+        // Barra: bucle + guardados sobre (límite del bucle + guardados). Lo que haya se ve aunque sea poco.
+        val total = (loopLimit + savedBytes).coerceAtLeast(1L).toFloat()
+        fun weight(bytes: Long) = if (bytes <= 0) 0f else maxOf(bytes / total, 0.012f)
+        val wLoop = weight(loopBytes)
+        val wSaved = weight(savedBytes)
+        (b.storageLoop.layoutParams as android.widget.LinearLayout.LayoutParams).weight = wLoop
+        (b.storageSaved.layoutParams as android.widget.LinearLayout.LayoutParams).weight = wSaved
+        (b.storageRest.layoutParams as android.widget.LinearLayout.LayoutParams).weight = maxOf(0f, 1f - wLoop - wSaved)
+        b.storageBar.clipToOutline = true
+        b.storageBar.requestLayout()
+    }
+
+    /** "24 MB" o "8,0 GB". */
+    private fun size(bytes: Long): String {
+        val es = java.util.Locale("es", "ES")
+        return if (bytes < ClipStorage.GB) String.format(es, "%d MB", bytes / (1024 * 1024))
+        else String.format(es, "%.1f GB", bytes / ClipStorage.GB.toDouble())
     }
 
     private fun bindClip(b: ItemClipBinding, position: Int) {

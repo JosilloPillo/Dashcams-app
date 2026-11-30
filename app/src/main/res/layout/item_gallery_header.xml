@@ -67,12 +67,18 @@
         android:textSize="13sp"
         android:visibility="gone" />
 
-    <!-- Pestañas: eventos guardados / grabación normal que se va borrando -->
+    <!-- Pestañas centradas. El «?» va pegado a «Bucle» sin contar para el centro:
+         a la izquierda hay un hueco del mismo ancho que lo compensa. -->
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
+
+        <Space
+            android:layout_width="34dp"
+            android:layout_height="1dp" />
 
         <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/tabEvents"
@@ -89,20 +95,144 @@
             android:layout_marginStart="10dp"
             android:text="@string/tab_loop" />
 
-        <!-- «?»: enseña u oculta la explicación de la pestaña -->
         <TextView
             android:id="@+id/btnHelp"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_gravity="center_vertical"
-            android:layout_marginStart="10dp"
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_marginStart="8dp"
             android:background="@drawable/bg_pill_button"
             android:contentDescription="@string/help"
             android:fontFamily="@font/barlow_condensed_bold"
             android:gravity="center"
             android:text="?"
             android:textColor="@android:color/white"
-            android:textSize="16sp" />
+            android:textSize="14sp" />
+    </LinearLayout>
+
+    <!-- Almacenamiento de la app: bucle (ocupado / límite), guardados y espacio libre del móvil -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bg_settings_card"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="14dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/storageTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/public_sans_semibold"
+                android:maxLines="1"
+                android:textColor="@android:color/white"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/storageTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/barlow_condensed_bold"
+                android:textColor="@color/amarillo"
+                android:textSize="20sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/storageBar"
+            android:layout_width="match_parent"
+            android:layout_height="10dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_storage_track"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/storageLoop"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0"
+                android:background="@drawable/bg_storage_loop" />
+
+            <View
+                android:id="@+id/storageSaved"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="0"
+                android:background="@color/naranja" />
+
+            <View
+                android:id="@+id/storageRest"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <!-- Leyenda -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <View
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:background="@drawable/dot_loop" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:fontFamily="@font/public_sans_regular"
+                android:text="@string/tab_loop"
+                android:textColor="@color/texto_suave"
+                android:textSize="13sp" />
+
+            <View
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_marginStart="14dp"
+                android:background="@drawable/dot_saved" />
+
+            <TextView
+                android:id="@+id/storageSavedText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:fontFamily="@font/public_sans_regular"
+                android:maxLines="1"
+                android:textColor="@color/texto_suave"
+                android:textSize="13sp" />
+
+            <View
+                android:layout_width="10dp"
+                android:layout_height="10dp"
+                android:layout_marginStart="14dp"
+                android:background="@drawable/dot_free" />
+
+            <TextView
+                android:id="@+id/storageFreeText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:fontFamily="@font/public_sans_regular"
+                android:maxLines="1"
+                android:textColor="@color/texto_suave"
+                android:textSize="13sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <es.dashcams.app.LaneView

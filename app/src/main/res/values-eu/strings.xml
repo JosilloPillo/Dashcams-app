@@ -414,4 +414,6 @@
     <string name="contact_subject">Dashcams España aplikazioa</string>
     <string name="contact_no_mail">Ez dago posta-aplikaziorik. Idatzi iezaguzu info@dashcams.es helbidera</string>
     <string name="share_app_text">Bihurtu zure mugikor zaharra dashcam Dashcams Españaren doako aplikazioarekin: %s</string>
+    <string name="storage_saved">Gordetakoak %s</string>
+    <string name="storage_free">%s libre</string>
 </resources>
