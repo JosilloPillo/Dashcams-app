@@ -456,6 +456,11 @@ class DashcamController(
      */
     fun reopenIfBoth() {
         if (!bothActive) return
+        restartCamera()
+    }
+
+    /** Vuelve a abrir la cámara desde cero (p. ej. si la imagen se ha quedado en negro). Corte de 1-2 s. */
+    fun restartCamera() {
         stopLoop()
         insideTrack = null
         videoCapture = null

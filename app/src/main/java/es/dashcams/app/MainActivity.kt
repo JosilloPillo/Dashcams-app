@@ -374,6 +374,7 @@ class MainActivity : AppCompatActivity(),
         if (cameraStarted) cameraLifecycle.resume()
         dashcam.attachPreview(binding.previewView, binding.insidePreview)
         if (cameraStarted && wasStopped) dashcam.reopenIfBoth()
+        watchPreview()
         wasStopped = false
         getSystemService(DisplayManager::class.java)?.registerDisplayListener(displayListener, ui)
 
@@ -495,6 +496,7 @@ class MainActivity : AppCompatActivity(),
         } else if (!userStopped) {
             resumeOnStart = true
         }
+        watchPreview()
         // El servicio de segundo plano se arranca ya, con la app a la vista (luego Android no deja)
         syncBackgroundService()
         settings?.let { refreshSettings(it) }
@@ -627,6 +629,44 @@ class MainActivity : AppCompatActivity(),
         val shouldListen = voiceOn && voice.isModelReady && hasAudioPermission() &&
             dashcam.isLoopRunning && cameraLifecycle.isActive
         if (shouldListen) voice.start() else if (voice.isListening) voice.stop()
+    }
+
+    // ---- Imagen en negro ----
+
+    /**
+     * A veces, al volver de otra pantalla, la imagen de la cámara se queda en negro aunque se siga
+     * grabando. Se comprueba a los 3 s: si no llega imagen, se vuelve a conectar la vista; si sigue
+     * en negro, se reabre la cámara (lo mismo que cambiar de cámara y volver, con un corte de 1-2 s).
+     */
+    private var previewRetries = 0
+    private var lastPreviewRestart = 0L
+    private val previewWatch = Runnable { checkPreview() }
+
+    private fun watchPreview() {
+        previewRetries = 0
+        ui.removeCallbacks(previewWatch)
+        ui.postDelayed(previewWatch, PREVIEW_CHECK_MS)
+    }
+
+    private fun checkPreview() {
+        if (!visible || binding.darkOverlay.isVisible || !::dashcam.isInitialized || !dashcam.isCameraReady) return
+        if (binding.previewView.previewStreamState.value == PreviewView.StreamState.STREAMING) return
+        previewRetries++
+        when (previewRetries) {
+            1 -> {
+                dashcam.detachPreview()
+                dashcam.attachPreview(binding.previewView, binding.insidePreview)
+                ui.postDelayed(previewWatch, PREVIEW_CHECK_MS)
+            }
+            2 -> {
+                // Como mucho una vez por minuto, para no quedarse reabriendo en bucle si no se arregla
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (now - lastPreviewRestart < 60_000L) return
+                lastPreviewRestart = now
+                Reports.problem("Imagen en negro", "se reabre la cámara (modo ${dashcam.cameraMode.name})")
+                dashcam.restartCamera()
+            }
+        }
     }
 
     // ---- Golpes ----
@@ -1826,7 +1866,10 @@ class MainActivity : AppCompatActivity(),
             if (on) dashcam.detachPreview()
             else dashcam.attachPreview(binding.previewView, binding.insidePreview)
         }
-        if (!on) restartAutoDark()
+        if (!on) {
+            restartAutoDark()
+            watchPreview()
+        }
         val params = window.attributes
         params.screenBrightness =
             if (on) 0.01f else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
@@ -1879,6 +1922,7 @@ class MainActivity : AppCompatActivity(),
         private const val BAR_ZONE = 0.28f
         /** Cuánto se queda abierto el botón de grabar con «Grabando» / «Parado». */
         private const val REC_PILL_MS = 1_800L
+        private const val PREVIEW_CHECK_MS = 3_000L
         private const val KEY_BEEP = "pitido"
         private const val KEY_FIT = "encuadre_completo"
         private const val KEY_AUTO_DARK = "pantalla_negra_auto"
