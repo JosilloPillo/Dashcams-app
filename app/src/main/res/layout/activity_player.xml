@@ -483,6 +483,16 @@
             android:layout_marginEnd="16dp"
             android:background="@drawable/bg_pill_dark" />
 
+        <TextView
+            android:id="@+id/routeLegend"
+            style="@style/Dashcams.SettingsNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginEnd="20dp"
+            android:text="@string/player_route_legend" />
+
         <!-- Más opciones -->
         <LinearLayout
             android:layout_width="match_parent"

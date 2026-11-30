@@ -131,7 +131,10 @@ object IncidentReport {
             y = sectionTitle(c2, context.getString(R.string.report_route), y)
             val route = RectF(MARGIN, y, PAGE_W - MARGIN, y + 300f)
             box(c2, route)
-            Charts.drawRoute(c2, route, track, firstImpact?.time ?: -1L, Charts.LIGHT, 1.2f, context.getString(R.string.report_no_gps))
+            Charts.drawRoute(
+                c2, route, track, firstImpact?.time ?: -1L, Charts.LIGHT, 1.2f,
+                context.getString(R.string.report_no_gps), context.getString(R.string.report_route_still)
+            )
             y = route.bottom + 14f
             val legend = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = soft; textSize = 9f }
             c2.drawText(context.getString(R.string.report_route_legend), MARGIN, y, legend)

@@ -367,4 +367,9 @@
         <item quantity="other">%1$d trams d\'1 minut · el més antic: %2$s</item>
     </plurals>
     <string name="player_play_pause">Reprodueix o posa en pausa</string>
+    <string name="player_route_still">Sense moviment en aquest clip (cotxe aturat)</string>
+    <string name="report_route_still">Sense moviment en aquest clip (cotxe aturat)</string>
+    <string name="player_route_legend">Dibuix del camí que va fer el cotxe durant el clip, segons el GPS (sense mapa a sota). Verd: inici · blanc: final · vermell: cop · el punt groc gran és el moment que estàs veient. Per veure-ho sobre el mapa, prem «Mapa».</string>
+    <string name="player_distance_km">Recorregut: %s km</string>
+    <string name="player_distance_m">Recorregut: %d m</string>
 </resources>

@@ -272,6 +272,13 @@ class PlayerActivity : AppCompatActivity() {
         } else {
             buildList {
                 if (t.maxKmh >= 0f) add(getString(R.string.player_max_speed, t.maxKmh.toInt()))
+                if (t.points.size >= 2) {
+                    val m = t.distanceM
+                    add(
+                        if (m >= 1000) getString(R.string.player_distance_km, String.format(Locale.getDefault(), "%.1f", m / 1000))
+                        else getString(R.string.player_distance_m, m.toInt())
+                    )
+                }
                 t.impacts.forEach {
                     add(
                         getString(

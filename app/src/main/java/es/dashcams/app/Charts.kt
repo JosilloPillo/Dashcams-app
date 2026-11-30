@@ -29,6 +29,9 @@ object Charts {
         val start: Int,
     )
 
+    /** Por debajo de esto se considera que el coche no se ha movido en el clip. */
+    private const val STILL_METERS = 25.0
+
     val DARK = Palette(
         line = Color.parseColor("#FFD84A"),
         grid = Color.parseColor("#33FFFFFF"),
@@ -131,6 +134,7 @@ object Charts {
     /** Recorrido del clip (sin mapa de fondo): inicio en verde, golpes en rojo y [at] (hora) marcado. */
     fun drawRoute(
         c: Canvas, area: RectF, track: TrackLog.Track?, at: Long, palette: Palette, unit: Float, emptyText: String,
+        stillText: String = emptyText,
     ) {
         val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         val pts = track?.points ?: emptyList()
@@ -139,6 +143,16 @@ object Charts {
             paint.textSize = 11f * unit
             paint.textAlign = Paint.Align.CENTER
             c.drawText(emptyText, area.centerX(), area.centerY(), paint)
+            return
+        }
+        // Casi sin moverse (parado o el GPS oscilando): un punto y un aviso, en vez de un garabato
+        if (track!!.distanceM < STILL_METERS) {
+            paint.color = palette.start
+            c.drawCircle(area.centerX(), area.centerY() - 10f * unit, 7f * unit, paint)
+            paint.color = palette.text
+            paint.textSize = 11f * unit
+            paint.textAlign = Paint.Align.CENTER
+            c.drawText(stillText, area.centerX(), area.centerY() + 18f * unit, paint)
             return
         }
         // Proyección sencilla: vale de sobra para unos cientos de metros
@@ -177,8 +191,11 @@ object Charts {
         c.drawPath(path, paint)
         paint.style = Paint.Style.FILL
 
+        // Inicio (verde) y final (blanco) del clip
         paint.color = palette.start
-        c.drawCircle(px(pts.first()), py(pts.first()), 5f * unit, paint)
+        c.drawCircle(px(pts.first()), py(pts.first()), 6f * unit, paint)
+        paint.color = palette.head
+        c.drawCircle(px(pts.last()), py(pts.last()), 5f * unit, paint)
 
         track?.let { t ->
             t.impacts.forEach { g ->
@@ -192,10 +209,11 @@ object Charts {
         if (at > 0) {
             track?.pointAt(at)?.let { p ->
                 if (abs(p.time - at) < 10_000L) {
+                    // Momento que se está viendo: punto grande del color de la línea con borde blanco
                     paint.color = palette.head
-                    c.drawCircle(px(p), py(p), 7f * unit, paint)
+                    c.drawCircle(px(p), py(p), 9f * unit, paint)
                     paint.color = palette.line
-                    c.drawCircle(px(p), py(p), 3.5f * unit, paint)
+                    c.drawCircle(px(p), py(p), 6.5f * unit, paint)
                 }
             }
         }
@@ -255,6 +273,7 @@ class RouteView @JvmOverloads constructor(
     private var at = 0L
     private val area = RectF()
     private val emptyText = context.getString(R.string.player_no_route)
+    private val stillText = context.getString(R.string.player_route_still)
 
     fun setData(track: TrackLog.Track?) {
         this.track = track
@@ -268,6 +287,6 @@ class RouteView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         area.set(0f, 0f, width.toFloat(), height.toFloat())
-        Charts.drawRoute(canvas, area, track, at, Charts.DARK, resources.displayMetrics.density, emptyText)
+        Charts.drawRoute(canvas, area, track, at, Charts.DARK, resources.displayMetrics.density, emptyText, stillText)
     }
 }

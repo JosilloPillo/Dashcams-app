@@ -367,4 +367,9 @@
         <item quantity="other">Minutu bateko %1$d zati · zaharrena: %2$s</item>
     </plurals>
     <string name="player_play_pause">Erreproduzitu edo pausatu</string>
+    <string name="player_route_still">Mugimendurik ez klip honetan (autoa geldirik)</string>
+    <string name="report_route_still">Mugimendurik ez klip honetan (autoa geldirik)</string>
+    <string name="player_route_legend">Autoak klipean egindako bidearen marrazkia, GPSaren arabera (azpian maparik gabe). Berdea: hasiera · zuria: amaiera · gorria: kolpea · puntu hori handia ikusten ari zaren unea da. Mapan ikusteko, sakatu «Mapa».</string>
+    <string name="player_distance_km">Ibilbidea: %s km</string>
+    <string name="player_distance_m">Ibilbidea: %d m</string>
 </resources>

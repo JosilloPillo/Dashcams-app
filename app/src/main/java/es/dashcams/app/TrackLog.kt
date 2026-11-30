@@ -22,8 +22,27 @@ object TrackLog {
         val hasRoute: Boolean get() = points.size >= 2
         val maxKmh: Float get() = points.maxOfOrNull { it.kmh } ?: -1f
 
+        /** Metros recorridos (suma de los tramos entre puntos de GPS). */
+        val distanceM: Double
+            get() {
+                var d = 0.0
+                for (i in 1 until points.size) d += meters(points[i - 1], points[i])
+                return d
+            }
+
         /** Punto más cercano a [time] (o null si no hay GPS). */
         fun pointAt(time: Long): Point? = points.minByOrNull { kotlin.math.abs(it.time - time) }
+    }
+
+    /** Distancia en metros entre dos puntos (fórmula del semiverseno). */
+    fun meters(a: Point, b: Point): Double {
+        val r = 6_371_000.0
+        val dLat = Math.toRadians(b.lat - a.lat)
+        val dLon = Math.toRadians(b.lon - a.lon)
+        val h = kotlin.math.sin(dLat / 2).let { it * it } +
+            kotlin.math.cos(Math.toRadians(a.lat)) * kotlin.math.cos(Math.toRadians(b.lat)) *
+            kotlin.math.sin(dLon / 2).let { it * it }
+        return 2 * r * kotlin.math.asin(kotlin.math.sqrt(h.coerceIn(0.0, 1.0)))
     }
 
     /** Se guarda en memoria algo más de lo que dura un tramo, por si se cierra con retraso. */

@@ -367,4 +367,9 @@
         <item quantity="other">%1$d tramos de 1 minuto · o máis antigo: %2$s</item>
     </plurals>
     <string name="player_play_pause">Reproducir ou pausar</string>
+    <string name="player_route_still">Sen movemento neste clip (coche parado)</string>
+    <string name="report_route_still">Sen movemento neste clip (coche parado)</string>
+    <string name="player_route_legend">Debuxo do camiño que fixo o coche durante o clip, segundo o GPS (sen mapa debaixo). Verde: inicio · branco: final · vermello: golpe · o punto amarelo grande é o momento que estás vendo. Para velo sobre o mapa, preme «Mapa».</string>
+    <string name="player_distance_km">Percorrido: %s km</string>
+    <string name="player_distance_m">Percorrido: %d m</string>
 </resources>
