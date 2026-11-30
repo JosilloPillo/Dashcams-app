@@ -83,6 +83,16 @@
         android:layout_marginTop="14dp"
         android:layout_marginBottom="8dp" />
 
+    <!-- Solo en Eventos y si hay clips: borra todos los guardados (pide confirmación) -->
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btnDeleteAll"
+        style="@style/Dashcams.Pill"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:text="@string/delete_all"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/emptyText"
         style="@style/Dashcams.Support"

@@ -276,4 +276,16 @@
         <item quantity="one">Hem rebut el teu vídeo.</item>
         <item quantity="other">Hem rebut %d vídeos.</item>
     </plurals>
+    <string name="delete_all">Esborra tots els esdeveniments</string>
+    <string name="delete_all_title">Vols esborrar tots els esdeveniments?</string>
+    <string name="delete_all_confirm">Esborra-ho tot</string>
+    <string name="toast_all_deleted">Esdeveniments esborrats</string>
+    <plurals name="delete_all_message">
+        <item quantity="one">S\'esborrarà %1$d vídeo desat (%2$d MB) d\'aquest mòbil. No es pot desfer.</item>
+        <item quantity="other">S\'esborraran els %1$d vídeos desats (%2$d MB) d\'aquest mòbil. No es pot desfer.</item>
+    </plurals>
+    <plurals name="toast_delete_failed">
+        <item quantity="one">No s\'ha pogut esborrar %d vídeo</item>
+        <item quantity="other">No s\'han pogut esborrar %d vídeos</item>
+    </plurals>
 </resources>

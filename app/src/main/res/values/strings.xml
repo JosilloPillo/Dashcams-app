@@ -277,4 +277,16 @@
         <item quantity="one">Hemos recibido tu vídeo.</item>
         <item quantity="other">Hemos recibido %d vídeos.</item>
     </plurals>
+    <string name="delete_all">Borrar todos los eventos</string>
+    <string name="delete_all_title">¿Borrar todos los eventos?</string>
+    <string name="delete_all_confirm">Borrar todo</string>
+    <string name="toast_all_deleted">Eventos borrados</string>
+    <plurals name="delete_all_message">
+        <item quantity="one">Se borrará %1$d vídeo guardado (%2$d MB) de este móvil. No se puede deshacer.</item>
+        <item quantity="other">Se borrarán los %1$d vídeos guardados (%2$d MB) de este móvil. No se puede deshacer.</item>
+    </plurals>
+    <plurals name="toast_delete_failed">
+        <item quantity="one">No se ha podido borrar %d vídeo</item>
+        <item quantity="other">No se han podido borrar %d vídeos</item>
+    </plurals>
 </resources>

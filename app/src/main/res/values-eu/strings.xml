@@ -276,4 +276,16 @@
         <item quantity="one">Zure bideoa jaso dugu.</item>
         <item quantity="other">%d bideo jaso ditugu.</item>
     </plurals>
+    <string name="delete_all">Ezabatu gertaera guztiak</string>
+    <string name="delete_all_title">Gertaera guztiak ezabatu?</string>
+    <string name="delete_all_confirm">Ezabatu dena</string>
+    <string name="toast_all_deleted">Gertaerak ezabatu dira</string>
+    <plurals name="delete_all_message">
+        <item quantity="one">Gordetako bideo %1$d (%2$d MB) ezabatuko da mugikor honetatik. Ezin da desegin.</item>
+        <item quantity="other">Gordetako %1$d bideoak (%2$d MB) ezabatuko dira mugikor honetatik. Ezin da desegin.</item>
+    </plurals>
+    <plurals name="toast_delete_failed">
+        <item quantity="one">Ezin izan da bideo %d ezabatu</item>
+        <item quantity="other">Ezin izan dira %d bideo ezabatu</item>
+    </plurals>
 </resources>

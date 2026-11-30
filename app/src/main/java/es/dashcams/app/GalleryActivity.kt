@@ -38,6 +38,7 @@ class GalleryActivity : AppCompatActivity() {
         onDelete = { confirmDelete(it) },
         onKeep = { keep(it) },
         onTab = { loop -> showLoop = loop; refresh() },
+        onDeleteAll = { confirmDeleteAll() },
     )
     private var showLoop = false
 
@@ -115,6 +116,28 @@ class GalleryActivity : AppCompatActivity() {
             .show()
     }
 
+    /** Borra todos los clips guardados (pestaña Eventos), después de confirmarlo. */
+    private fun confirmDeleteAll() {
+        val files = storage.savedClips()
+        if (files.isEmpty()) return
+        val mb = files.sumOf { it.length() } / (1024 * 1024)
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.delete_all_title)
+            .setMessage(resources.getQuantityString(R.plurals.delete_all_message, files.size, files.size, mb))
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.delete_all_confirm) { _, _ ->
+                val failed = files.count { it.exists() && !it.delete() }
+                Toast.makeText(
+                    this,
+                    if (failed == 0) getString(R.string.toast_all_deleted)
+                    else resources.getQuantityString(R.plurals.toast_delete_failed, failed, failed),
+                    Toast.LENGTH_SHORT
+                ).show()
+                refresh()
+            }
+            .show()
+    }
+
     /** Pasa un tramo de "Últimos minutos" a "Eventos" para que no se borre. */
     private fun keep(file: File) {
         val stamp = ClipNames.stampOf(file) ?: ClipStorage.stamp(file.lastModified())
@@ -140,6 +163,7 @@ class ClipAdapter(
     private val onDelete: (File) -> Unit,
     private val onKeep: (File) -> Unit,
     private val onTab: (Boolean) -> Unit,
+    private val onDeleteAll: () -> Unit,
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     /** Filas de la lista: un [File] por clip y, en Eventos, un [String] con la cabecera de cada evento. */
@@ -206,6 +230,8 @@ class ClipAdapter(
             b.emptyText.setText(R.string.gallery_empty)
         }
         b.emptyText.isVisible = items.isEmpty()
+        b.btnDeleteAll.isVisible = !loop && items.isNotEmpty()
+        b.btnDeleteAll.setOnClickListener { onDeleteAll() }
 
         // Pestaña elegida: pastilla blanca con texto azul marino; la otra, translúcida
         val navy = ContextCompat.getColor(ctx, R.color.azul_marino)
