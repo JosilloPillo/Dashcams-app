@@ -447,4 +447,25 @@
     <string name="rename_hint">Per exemple: Avançament a l\'A-2</string>
     <string name="rename_save">Desa</string>
     <string name="rename_clear">Treure el nom</string>
+    <string name="row_mount_guide">Guia de muntatge</string>
+    <string name="mount_guide_note">T’ajuda a col·locar el mòbil: un terç de cel, dos de carretera i sense torçar.</string>
+    <string name="settings_night">Mode nocturn</string>
+    <string name="night_note">De nit deixa que cada fotograma rebi més llum (baixa fins a uns 15 fps): es veu més clar, tot i que el que va ràpid surt una mica més mogut. Quant millora depèn del mòbil.</string>
+    <string name="night_note_unsupported">Aquest mòbil no deixa baixar els fps de la càmera: el mode nocturn no canvia res.</string>
+    <string name="settings_focus">Enfocament fix a l’infinit</string>
+    <string name="focus_note">Deixa d’enfocar el parabrisa, les gotes o els insectes: el que és lluny sempre surt nítid.</string>
+    <string name="focus_note_unsupported">La càmera d’aquest mòbil és de focus fix: ja enfoca sempre lluny.</string>
+    <string name="guide_sky">Cel ⅓</string>
+    <string name="guide_horizon">Horitzó</string>
+    <string name="guide_road">Carretera ⅔</string>
+    <string name="guide_hood">Una mica de capó a baix</string>
+    <string name="guide_close">Tancar la guia</string>
+    <string name="guide_hint">Porta l’horitzó a la línia de punts i redreça el mòbil fins que la línia es posi verda.</string>
+    <string name="guide_ok">Ben col·locat! Ja pots tancar la guia.</string>
+    <string name="guide_tips">Consells</string>
+    <string name="guide_tips_title">Consells de muntatge</string>
+    <string name="guide_roll">Inclinació %1$s°</string>
+    <string name="guide_down">%1$s° cap avall</string>
+    <string name="guide_up">%1$s° cap amunt</string>
+    <string name="guide_tips_text">• Posa el suport darrere del retrovisor i dins de la zona de l’eixugaparabrises: no et tapa la vista i amb pluja s’hi continua veient.\n\n• Que es vegi una mica de capó a baix: ajuda a calcular distàncies en mirar el vídeo.\n\n• Neteja el vidre per dins: el greix fa reflexos de nit i amb el sol de cara.\n\n• Fes servir un suport ferm i que el mòbil no toqui el tauler: el vídeo vibra menys.\n\n• Subjecta bé el cable de càrrega perquè no estiri el mòbil i el torci.</string>
 </resources>

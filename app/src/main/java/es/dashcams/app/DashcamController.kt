@@ -11,7 +11,10 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.view.Surface
 import androidx.annotation.OptIn
+import androidx.camera.camera2.interop.Camera2CameraControl
 import androidx.camera.camera2.interop.Camera2CameraInfo
+import androidx.camera.camera2.interop.CaptureRequestOptions
+import android.hardware.camera2.CaptureRequest
 import androidx.camera.camera2.interop.ExperimentalCamera2Interop
 import androidx.camera.core.Camera
 import androidx.camera.core.CameraEffect
@@ -355,6 +358,7 @@ class DashcamController(
 
                 // Con las dos cámaras no tocamos el zoom: el móvil ya va justo de recursos.
                 if (!bothActive) applyWidestZoom(bound)
+                applyCameraTweaks()
 
                 videoCapture = vc
                 preview = pv
@@ -558,6 +562,70 @@ class DashcamController(
         Camera2CameraInfo.from(info).cameraId
     } catch (e: Exception) {
         "?"
+    }
+
+    /** Modo nocturno: deja bajar a ~15 fps para que entre más luz en cada fotograma. */
+    var nightMode: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                applyCameraTweaks()
+            }
+        }
+
+    /** Enfoque fijo al infinito: no se va a enfocar el parabrisas ni las gotas. */
+    var focusInfinity: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                applyCameraTweaks()
+            }
+        }
+
+    /** Si la cámara abierta deja fijar el enfoque a mano (las de foco fijo no). */
+    @OptIn(ExperimentalCamera2Interop::class)
+    fun canFixFocus(): Boolean {
+        val cam = currentCamera ?: return true
+        return try {
+            val min = Camera2CameraInfo.from(cam.cameraInfo)
+                .getCameraCharacteristic(CameraCharacteristics.LENS_INFO_MINIMUM_FOCUS_DISTANCE)
+            min != null && min > 0f
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    /** Aplica el modo nocturno y el enfoque a la cámara de la carretera. */
+    @OptIn(ExperimentalCamera2Interop::class)
+    fun applyCameraTweaks() {
+        val cam = currentCamera ?: return
+        try {
+            val info = Camera2CameraInfo.from(cam.cameraInfo)
+            val control = Camera2CameraControl.from(cam.cameraControl)
+            val options = CaptureRequestOptions.Builder()
+            var any = false
+            if (nightMode) {
+                val ranges = info.getCameraCharacteristic(CameraCharacteristics.CONTROL_AE_AVAILABLE_TARGET_FPS_RANGES)
+                val usable = ranges?.filter { it.upper in 24..30 && it.lower < it.upper }.orEmpty()
+                // Lo más bajo posible sin pasar de 10 fps (más lento ya se ve a saltos)
+                val night = usable.filter { it.lower >= 10 }.minByOrNull { it.lower }
+                    ?: usable.maxByOrNull { it.lower }
+                if (night != null) {
+                    options.setCaptureRequestOption(
+                        CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, night
+                    )
+                    any = true
+                }
+            }
+            if (focusInfinity && canFixFocus()) {
+                options.setCaptureRequestOption(CaptureRequest.CONTROL_AF_MODE, CaptureRequest.CONTROL_AF_MODE_OFF)
+                options.setCaptureRequestOption(CaptureRequest.LENS_FOCUS_DISTANCE, 0f)
+                any = true
+            }
+            if (any) control.setCaptureRequestOptions(options.build()) else control.clearCaptureRequestOptions()
+        } catch (e: Exception) {
+            Reports.error("Ajustes de cámara", e)
+        }
     }
 
     /** En móviles que juntan varias lentes en una sola cámara, el gran angular se consigue con zoom < 1x. */

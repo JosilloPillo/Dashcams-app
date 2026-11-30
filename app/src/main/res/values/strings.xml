@@ -448,4 +448,25 @@
     <string name="rename_hint">Por ejemplo: Adelantamiento en la A-2</string>
     <string name="rename_save">Guardar</string>
     <string name="rename_clear">Quitar nombre</string>
+    <string name="row_mount_guide">Guía de montaje</string>
+    <string name="mount_guide_note">Te ayuda a colocar el móvil: un tercio de cielo, dos de carretera y sin torcer.</string>
+    <string name="settings_night">Modo nocturno</string>
+    <string name="night_note">De noche deja que cada fotograma reciba más luz (baja hasta unos 15 fps): se ve más claro, aunque lo que va rápido sale algo más movido. Cuánto mejora depende del móvil.</string>
+    <string name="night_note_unsupported">Este móvil no deja bajar los fps de la cámara: el modo nocturno no cambia nada.</string>
+    <string name="settings_focus">Enfoque fijo al infinito</string>
+    <string name="focus_note">Deja de enfocar el parabrisas, las gotas o los bichos: lo lejano siempre sale nítido.</string>
+    <string name="focus_note_unsupported">La cámara de este móvil es de foco fijo: ya enfoca siempre a lo lejos.</string>
+    <string name="guide_sky">Cielo ⅓</string>
+    <string name="guide_horizon">Horizonte</string>
+    <string name="guide_road">Carretera ⅔</string>
+    <string name="guide_hood">Un poco de capó abajo</string>
+    <string name="guide_close">Cerrar la guía</string>
+    <string name="guide_hint">Lleva el horizonte a la línea de puntos y endereza el móvil hasta que la línea se ponga verde.</string>
+    <string name="guide_ok">¡Bien colocado! Ya puedes cerrar la guía.</string>
+    <string name="guide_tips">Consejos</string>
+    <string name="guide_tips_title">Consejos de montaje</string>
+    <string name="guide_roll">Inclinación %1$s°</string>
+    <string name="guide_down">%1$s° hacia abajo</string>
+    <string name="guide_up">%1$s° hacia arriba</string>
+    <string name="guide_tips_text">• Pon el soporte detrás del retrovisor y dentro de la zona del limpiaparabrisas: no te tapa la vista y con lluvia se sigue viendo.\n\n• Que asome un poco de capó abajo: ayuda a calcular distancias al ver el vídeo.\n\n• Limpia el cristal por dentro: la grasa hace reflejos de noche y con el sol de cara.\n\n• Usa un soporte firme y que el móvil no toque el salpicadero: el vídeo vibra menos.\n\n• Sujeta bien el cable de carga para que no tire del móvil y lo tuerza.</string>
 </resources>

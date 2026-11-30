@@ -28,6 +28,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.camera.view.PreviewView
@@ -298,6 +299,8 @@ class MainActivity : AppCompatActivity(),
         Telemetry.showSpeed = prefs.getBoolean(KEY_OVERLAY_SPEED, true)
         Telemetry.showCoords = prefs.getBoolean(KEY_OVERLAY_COORDS, true)
         Telemetry.showGForce = prefs.getBoolean(KEY_OVERLAY_G, false)
+        dashcam.nightMode = prefs.getBoolean(KEY_NIGHT, false)
+        dashcam.focusInfinity = prefs.getBoolean(KEY_FOCUS, false)
         applyPreviewScale()
         beepId = soundPool.load(this, R.raw.guardado, 1)
 
@@ -309,6 +312,7 @@ class MainActivity : AppCompatActivity(),
         binding.btnSave.setOnClickListener { saveEvent() }
         binding.btnStartStop.setOnClickListener { toggleRecording() }
         binding.btnSettings.setOnClickListener { openSettings() }
+        setupMountGuide()
         binding.btnClips.setOnClickListener {
             // Ir a Clips no para la grabación: sigue siendo la app.
             inAppScreen = true
@@ -387,6 +391,7 @@ class MainActivity : AppCompatActivity(),
     }
 
     override fun onStop() {
+        hideMountGuide()
         wasStopped = true
         visible = false
         ui.removeCallbacks(autoDark)
@@ -862,6 +867,20 @@ class MainActivity : AppCompatActivity(),
             prefs.edit().putBoolean(KEY_AUTO_DARK, on).apply()
             restartAutoDark()
         }
+        s.rowMountGuide.setOnClickListener {
+            showMountGuide()
+            host.finish()
+        }
+        s.switchNight.setOnCheckedChangeListener { _, on ->
+            if (on == dashcam.nightMode) return@setOnCheckedChangeListener
+            dashcam.nightMode = on
+            prefs.edit().putBoolean(KEY_NIGHT, on).apply()
+        }
+        s.switchFocus.setOnCheckedChangeListener { _, on ->
+            if (on == dashcam.focusInfinity) return@setOnCheckedChangeListener
+            dashcam.focusInfinity = on
+            prefs.edit().putBoolean(KEY_FOCUS, on).apply()
+        }
         s.switchFit.setOnCheckedChangeListener { _, on ->
             fitPreview = on
             prefs.edit().putBoolean(KEY_FIT, on).apply()
@@ -1147,6 +1166,13 @@ class MainActivity : AppCompatActivity(),
         }
         s.switchBeep.isChecked = beepOn
         s.switchFit.isChecked = fitPreview
+        s.switchNight.isChecked = dashcam.nightMode
+        s.nightNote.text = getString(R.string.night_note)
+        val canFocus = dashcam.canFixFocus()
+        s.switchFocus.isChecked = dashcam.focusInfinity && canFocus
+        s.switchFocus.isEnabled = canFocus
+        s.focusNote.text = getString(if (canFocus) R.string.focus_note else R.string.focus_note_unsupported)
+        Help.setAlert(s.focusNote, !canFocus)
         s.switchAutoDark.isChecked = autoDarkOn
         s.switchReports.isChecked = Reports.isOn(this)
         s.languageValue.text = currentLanguageName()
@@ -1838,6 +1864,66 @@ class MainActivity : AppCompatActivity(),
         }
     }
 
+    // ===== Guía de montaje =====
+
+    private val mountBack = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = hideMountGuide()
+    }
+
+    private fun setupMountGuide() {
+        onBackPressedDispatcher.addCallback(this, mountBack)
+        binding.mountClose.setOnClickListener { hideMountGuide() }
+        binding.mountTips.setOnClickListener {
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.guide_tips_title)
+                .setMessage(R.string.guide_tips_text)
+                .setPositiveButton(android.R.string.ok, null)
+                .show()
+        }
+        val green = ContextCompat.getColor(this, R.color.verde_ok)
+        val red = ContextCompat.getColor(this, R.color.rojo_rec)
+        val es = Locale.forLanguageTag("es-ES")
+        var wasLevel = false
+        binding.mountGuideView.onAngles = { roll, pitchDown ->
+            val rollOk = kotlin.math.abs(roll) <= MountGuideView.ROLL_OK
+            val pitchOk = pitchDown in MountGuideView.PITCH_MIN..MountGuideView.PITCH_MAX
+            binding.mountRoll.text = getString(R.string.guide_roll, String.format(es, "%.1f", kotlin.math.abs(roll)))
+            binding.mountRoll.setTextColor(if (rollOk) green else red)
+            binding.mountPitch.text = if (pitchDown >= 0f) {
+                getString(R.string.guide_down, String.format(es, "%.0f", pitchDown))
+            } else {
+                getString(R.string.guide_up, String.format(es, "%.0f", -pitchDown))
+            }
+            binding.mountPitch.setTextColor(if (pitchOk) green else red)
+            val level = rollOk && pitchOk
+            if (level != wasLevel) {
+                wasLevel = level
+                binding.mountHint.setText(if (level) R.string.guide_ok else R.string.guide_hint)
+                if (level) binding.mountGuide.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+            }
+        }
+    }
+
+    /** Abre la guía encima de la imagen de la cámara (los botones se esconden mientras tanto). */
+    fun showMountGuide() {
+        if (!::binding.isInitialized) return
+        setDarkMode(false)
+        binding.controls.isVisible = false
+        binding.mountGuide.isVisible = true
+        binding.mountHint.setText(R.string.guide_hint)
+        binding.mountGuideView.start()
+        mountBack.isEnabled = true
+    }
+
+    private fun hideMountGuide() {
+        if (!::binding.isInitialized || !binding.mountGuide.isVisible) return
+        binding.mountGuideView.stop()
+        binding.mountGuide.isVisible = false
+        binding.controls.isVisible = true
+        mountBack.isEnabled = false
+        restartAutoDark()
+    }
+
     /** Vuelve a contar el tiempo para apagar la imagen sola (si está activado en Ajustes). */
     private fun restartAutoDark() {
         ui.removeCallbacks(autoDark)
@@ -1849,7 +1935,7 @@ class MainActivity : AppCompatActivity(),
     private fun tryAutoDark() {
         if (!autoDarkOn || !visible || binding.darkOverlay.isVisible) return
         // Con Ajustes o el banner abiertos no se apaga: se vuelve a mirar en un rato
-        if (settings != null || binding.promo.isVisible) {
+        if (settings != null || binding.promo.isVisible || binding.mountGuide.isVisible) {
             restartAutoDark()
             return
         }
@@ -1950,6 +2036,8 @@ class MainActivity : AppCompatActivity(),
         private const val KEY_OVERLAY_SPEED = "datos_velocidad"
         private const val KEY_OVERLAY_COORDS = "datos_coordenadas"
         private const val KEY_OVERLAY_G = "datos_fuerza_g"
+        private const val KEY_NIGHT = "modo_nocturno"
+        private const val KEY_FOCUS = "enfoque_infinito"
 
         /** La pantalla principal abierta (la usa Ajustes, que es otra pantalla). */
         var instance: MainActivity? = null

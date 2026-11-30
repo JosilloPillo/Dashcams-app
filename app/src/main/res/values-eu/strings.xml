@@ -447,4 +447,25 @@
     <string name="rename_hint">Adibidez: Aurreratzea A-2an</string>
     <string name="rename_save">Gorde</string>
     <string name="rename_clear">Kendu izena</string>
+    <string name="row_mount_guide">Muntatze-gida</string>
+    <string name="mount_guide_note">Mugikorra jartzen laguntzen dizu: herena zerua, bi heren errepidea eta okertu gabe.</string>
+    <string name="settings_night">Gau modua</string>
+    <string name="night_note">Gauez fotograma bakoitzak argi gehiago jasotzen du (15 fps ingurura jaisten da): argiago ikusten da, baina azkar doana pixka bat mugituago ateratzen da. Zenbat hobetzen den mugikorraren araberakoa da.</string>
+    <string name="night_note_unsupported">Mugikor honek ez du kameraren fps-ak jaisten uzten: gau moduak ez du ezer aldatzen.</string>
+    <string name="settings_focus">Fokua infinituan finko</string>
+    <string name="focus_note">Ez du haizetakoa, tantak edo intsektuak fokatzen: urrun dagoena beti garbi ateratzen da.</string>
+    <string name="focus_note_unsupported">Mugikor honen kamerak foku finkoa du: beti urrutira fokatzen du.</string>
+    <string name="guide_sky">Zerua ⅓</string>
+    <string name="guide_horizon">Horizontea</string>
+    <string name="guide_road">Errepidea ⅔</string>
+    <string name="guide_hood">Kapota pixka bat behean</string>
+    <string name="guide_close">Gida itxi</string>
+    <string name="guide_hint">Eraman horizontea puntu-lerrora eta zuzendu mugikorra lerroa berde jarri arte.</string>
+    <string name="guide_ok">Ondo jarrita! Gida itxi dezakezu.</string>
+    <string name="guide_tips">Aholkuak</string>
+    <string name="guide_tips_title">Muntatzeko aholkuak</string>
+    <string name="guide_roll">Makurdura %1$s°</string>
+    <string name="guide_down">%1$s° beherantz</string>
+    <string name="guide_up">%1$s° gorantz</string>
+    <string name="guide_tips_text">• Jarri euskarria atzera begiratzeko ispiluaren atzean eta garbigailuaren eremuan: ez dizu ikuspegia estaltzen eta euriarekin ere ikusten da.\n\n• Kapota pixka bat ager dadila behean: bideoan distantziak kalkulatzen laguntzen du.\n\n• Garbitu kristala barrutik: koipeak islak egiten ditu gauez eta eguzkia aurrez aurre dagoenean.\n\n• Erabili euskarri sendo bat eta mugikorrak ez dezala aginte-mahaia ukitu: bideoak gutxiago dardaratzen du.\n\n• Lotu ondo kargatzeko kablea, mugikorretik tira egin eta oker ez dezan.</string>
 </resources>
