@@ -353,4 +353,13 @@
     <string name="report_page">%d. orria</string>
     <string name="settings_overlay_gforce">G indarra (goian ezkerrean)</string>
     <string name="overlay_impact">KOLPEA</string>
+    <string name="impact_seg_off">Itzalita</string>
+    <string name="impact_seg_low">Baxua</string>
+    <string name="impact_seg_medium">Ertaina</string>
+    <string name="impact_seg_high">Altua</string>
+    <string name="player_tile_gallery">Galeria</string>
+    <string name="player_tile_map">Mapa</string>
+    <string name="player_protected">Babestuta</string>
+    <string name="player_report_title">Sortu gorabeheraren txostena (PDF)</string>
+    <string name="player_report_desc">Data, ordua, lekua, abiadura, kolpeak eta bideoaren irudiak, aseguru-etxeari edo poliziari bidaltzeko prest.</string>
 </resources>

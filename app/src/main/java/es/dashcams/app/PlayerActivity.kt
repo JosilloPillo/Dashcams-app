@@ -70,6 +70,7 @@ class PlayerActivity : AppCompatActivity() {
         binding.btnFrameNext.setOnClickListener { stepFrame(1) }
         binding.btnProtect.setOnClickListener { toggleProtect() }
         binding.btnShare.setOnClickListener { if (file.exists()) ClipActions.share(this, file) }
+        binding.btnShareTop.setOnClickListener { if (file.exists()) ClipActions.share(this, file) }
         binding.btnExport.setOnClickListener { exportToGallery() }
         binding.btnReport.setOnClickListener { makeReport() }
         binding.btnDelete.setOnClickListener { confirmDelete() }
@@ -160,6 +161,7 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun cycleSpeed() {
+        Brand.bump(binding.btnSpeed)
         speedIndex = (speedIndex + 1) % SPEEDS.size
         player?.setPlaybackSpeed(SPEEDS[speedIndex])
         binding.btnSpeed.text = SPEED_LABELS[speedIndex]
@@ -177,7 +179,10 @@ class PlayerActivity : AppCompatActivity() {
         binding.title.text = ClipNames.title(file)
         binding.subtitle.text = ClipNames.subtitle(this, file)
         val isProt = storage.isProtected(file)
-        binding.btnProtect.setText(if (isProt) R.string.player_unprotect else R.string.player_protect)
+        // Protegido: botón en amarillo con el candado cerrado (tocar para desproteger)
+        binding.btnProtect.setBackgroundResource(if (isProt) R.drawable.bg_tile_on else R.drawable.bg_tile)
+        binding.protectIcon.setImageResource(if (isProt) R.drawable.ic_lock else R.drawable.ic_lock_open)
+        binding.protectLabel.setText(if (isProt) R.string.player_protected else R.string.player_protect)
         binding.statusText.setText(if (isProt) R.string.player_protected_note else R.string.player_loop_note)
 
         val t = track
@@ -198,7 +203,7 @@ class PlayerActivity : AppCompatActivity() {
             }.joinToString("\n")
         }
         binding.btnMap.isEnabled = t?.points?.isNotEmpty() == true
-        binding.btnMap.alpha = if (binding.btnMap.isEnabled) 1f else 0.4f
+        binding.btnMap.alpha = if (binding.btnMap.isEnabled) 1f else 0.45f
     }
 
     private fun toggleProtect() {
@@ -222,6 +227,7 @@ class PlayerActivity : AppCompatActivity() {
             val moved = storage.protect(file, stamp, 2)
             if (moved != null) {
                 file = moved
+                Brand.bump(binding.btnProtect)
                 Toast.makeText(this, R.string.player_protected_toast, Toast.LENGTH_SHORT).show()
             } else {
                 Toast.makeText(this, R.string.toast_move_failed, Toast.LENGTH_SHORT).show()

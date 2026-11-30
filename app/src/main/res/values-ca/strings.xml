@@ -353,4 +353,13 @@
     <string name="report_page">Pàgina %d</string>
     <string name="settings_overlay_gforce">Força G (a dalt a l\'esquerra)</string>
     <string name="overlay_impact">COP</string>
+    <string name="impact_seg_off">Apagat</string>
+    <string name="impact_seg_low">Baixa</string>
+    <string name="impact_seg_medium">Mitjana</string>
+    <string name="impact_seg_high">Alta</string>
+    <string name="player_tile_gallery">Galeria</string>
+    <string name="player_tile_map">Mapa</string>
+    <string name="player_protected">Protegit</string>
+    <string name="player_report_title">Crea un informe de l\'incident (PDF)</string>
+    <string name="player_report_desc">Data, hora, lloc, velocitat, cops i imatges del vídeo, a punt per enviar a l\'assegurança o a la policia.</string>
 </resources>

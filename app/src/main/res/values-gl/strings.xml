@@ -353,4 +353,13 @@
     <string name="report_page">Páxina %d</string>
     <string name="settings_overlay_gforce">Forza G (arriba á esquerda)</string>
     <string name="overlay_impact">GOLPE</string>
+    <string name="impact_seg_off">Apagado</string>
+    <string name="impact_seg_low">Baixa</string>
+    <string name="impact_seg_medium">Media</string>
+    <string name="impact_seg_high">Alta</string>
+    <string name="player_tile_gallery">Galería</string>
+    <string name="player_tile_map">Mapa</string>
+    <string name="player_protected">Protexido</string>
+    <string name="player_report_title">Crear informe do incidente (PDF)</string>
+    <string name="player_report_desc">Data, hora, lugar, velocidade, golpes e imaxes do vídeo, listo para enviar ao seguro ou á policía.</string>
 </resources>

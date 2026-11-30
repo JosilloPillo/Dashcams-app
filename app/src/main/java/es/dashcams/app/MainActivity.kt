@@ -743,18 +743,21 @@ class MainActivity : AppCompatActivity(),
                 switchCamera(mode)
             }
         }
-        s.impactGroup.setOnCheckedChangeListener { _, checkedId ->
-            val chosen = when (checkedId) {
-                R.id.impactOff -> ImpactSensor.Level.OFF
-                R.id.impactLow -> ImpactSensor.Level.LOW
-                R.id.impactHigh -> ImpactSensor.Level.HIGH
-                else -> ImpactSensor.Level.MEDIUM
+        val segments = listOf(
+            s.impactOff to ImpactSensor.Level.OFF,
+            s.impactLow to ImpactSensor.Level.LOW,
+            s.impactMedium to ImpactSensor.Level.MEDIUM,
+            s.impactHigh to ImpactSensor.Level.HIGH,
+        )
+        for ((view, level) in segments) {
+            view.setOnClickListener {
+                if (!impact.isAvailable || level == impact.level) return@setOnClickListener
+                impact.level = level
+                prefs.edit().putString(KEY_IMPACT, level.name).apply()
+                syncImpact()
+                refreshSettings(s)
+                Brand.bump(view)
             }
-            if (chosen == impact.level) return@setOnCheckedChangeListener
-            impact.level = chosen
-            prefs.edit().putString(KEY_IMPACT, chosen.name).apply()
-            syncImpact()
-            refreshSettings(s)
         }
         s.switchVoice.setOnCheckedChangeListener { _, on ->
             if (on == voiceOn) return@setOnCheckedChangeListener
@@ -848,19 +851,26 @@ class MainActivity : AppCompatActivity(),
             else -> getString(R.string.both_note_unsupported)
         }
 
-        s.impactGroup.check(
-            when (impact.level) {
-                ImpactSensor.Level.OFF -> R.id.impactOff
-                ImpactSensor.Level.LOW -> R.id.impactLow
-                ImpactSensor.Level.MEDIUM -> R.id.impactMedium
-                ImpactSensor.Level.HIGH -> R.id.impactHigh
-            }
-        )
-        for (i in 0 until s.impactGroup.childCount) s.impactGroup.getChildAt(i).isEnabled = impact.isAvailable
+        // Tramo elegido: pastilla blanca con texto azul marino; los demás, transparentes
+        val navy = ContextCompat.getColor(this, R.color.azul_marino)
+        listOf(
+            s.impactOff to ImpactSensor.Level.OFF,
+            s.impactLow to ImpactSensor.Level.LOW,
+            s.impactMedium to ImpactSensor.Level.MEDIUM,
+            s.impactHigh to ImpactSensor.Level.HIGH,
+        ).forEach { (view, level) ->
+            val chosen = level == impact.level
+            view.setBackgroundResource(if (chosen) R.drawable.bg_tab_selected else R.drawable.bg_row)
+            view.setTextColor(if (chosen) navy else Color.WHITE)
+            view.isSelected = chosen
+        }
+        s.impactSegments.alpha = if (impact.isAvailable) 1f else 0.4f
         s.impactNote.text = when {
             !impact.isAvailable -> getString(R.string.impact_note_none)
             impact.level == ImpactSensor.Level.OFF -> getString(R.string.impact_note_off)
-            else -> getString(R.string.impact_note_on)
+            impact.level == ImpactSensor.Level.LOW -> getString(R.string.impact_low) + ". " + getString(R.string.impact_note_on)
+            impact.level == ImpactSensor.Level.HIGH -> getString(R.string.impact_high) + ". " + getString(R.string.impact_note_on)
+            else -> getString(R.string.impact_medium) + ". " + getString(R.string.impact_note_on)
         }
 
         s.switchVoice.isChecked = voiceOn

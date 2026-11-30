@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Selector por tramos (p. ej. sensibilidad del golpe): pastilla translúcida con borde -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <corners android:radius="999dp" />
+    <solid android:color="@color/pastilla_fondo" />
+    <stroke android:width="1.5dp" android:color="@color/pastilla_borde" />
+</shape>
