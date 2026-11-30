@@ -27,7 +27,7 @@ import kotlin.concurrent.thread
  *
  * La frase se elige en Ajustes (ver [Phrase]) y solo cuenta si se dice sola, con una pausa antes y después.
  */
-class VoiceCommand(context: Context, private val listener: Listener) {
+class VoiceCommand(private val context: Context, private val listener: Listener) {
 
     interface Listener {
         fun onVoiceCommand()
@@ -112,7 +112,7 @@ class VoiceCommand(context: Context, private val listener: Listener) {
                 zip.delete()
                 main.post {
                     isDownloading = false
-                    onDone(false, "No se ha podido descargar el reconocedor de voz. Revisa la conexión e inténtalo otra vez.")
+                    onDone(false, context.getString(R.string.voice_download_failed))
                 }
             }
         }
@@ -147,7 +147,7 @@ class VoiceCommand(context: Context, private val listener: Listener) {
                     } catch (e: Exception) {
                         recognizer.close()
                         failed = true
-                        listener.onVoiceState(false, "No se ha podido usar el micrófono para la voz")
+                        listener.onVoiceState(false, context.getString(R.string.voice_mic_failed))
                     }
                 }
             } catch (e: Throwable) {
@@ -155,7 +155,7 @@ class VoiceCommand(context: Context, private val listener: Listener) {
                     loading = false
                     wanted = false
                     failed = true
-                    listener.onVoiceState(false, "No se ha podido cargar el reconocedor de voz")
+                    listener.onVoiceState(false, context.getString(R.string.voice_load_failed))
                 }
             }
         }
@@ -196,7 +196,7 @@ class VoiceCommand(context: Context, private val listener: Listener) {
             service = null
             isListening = false
             failed = true
-            listener.onVoiceState(false, "El reconocedor de voz se ha parado")
+            listener.onVoiceState(false, context.getString(R.string.voice_stopped))
         }
         override fun onTimeout() {}
     }

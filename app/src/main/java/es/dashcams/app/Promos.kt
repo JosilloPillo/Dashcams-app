@@ -12,18 +12,18 @@ object Promos {
     data class Promo(
         val id: String,
         @DrawableRes val image: Int,
-        val cta: String,
+        @androidx.annotation.StringRes val cta: Int,
         /** Enlace que se abre, o null para abrir Clips (enviar un clip desde la app). */
         val url: String?
     )
 
     val all = listOf(
-        Promo("recomendador", R.drawable.promo_recomendador, "Hacer el test", "https://dashcams.es/recomendador"),
-        Promo("clips", R.drawable.promo_clips, "Enviar un clip", null),
-        Promo("youtube", R.drawable.promo_youtube, "Ver el canal", Links.YOUTUBE),
-        Promo("comparador", R.drawable.promo_comparador, "Ver dashcams", "https://dashcams.es/mejores-dashcams"),
-        Promo("tienda", R.drawable.promo_tienda, "Ir a la tienda", Links.SHOP),
-        Promo("blog", R.drawable.promo_blog, "Leer el blog", "https://dashcams.es/blog"),
+        Promo("recomendador", R.drawable.promo_recomendador, R.string.promo_cta_test, "https://dashcams.es/recomendador"),
+        Promo("clips", R.drawable.promo_clips, R.string.promo_cta_send, null),
+        Promo("youtube", R.drawable.promo_youtube, R.string.promo_cta_channel, Links.YOUTUBE),
+        Promo("comparador", R.drawable.promo_comparador, R.string.promo_cta_compare, "https://dashcams.es/mejores-dashcams"),
+        Promo("tienda", R.drawable.promo_tienda, R.string.promo_cta_shop, Links.SHOP),
+        Promo("blog", R.drawable.promo_blog, R.string.promo_cta_blog, "https://dashcams.es/blog"),
     )
 
     /** El siguiente banner de la rotación. */

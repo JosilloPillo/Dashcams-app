@@ -20,7 +20,15 @@ import java.net.URL
  */
 class ClipUploader(private val endpoint: String = ENDPOINT) {
 
-    class UploadException(message: String) : Exception(message)
+    class UploadException(
+        message: String,
+        @androidx.annotation.StringRes private val res: Int = 0,
+        private val arg: Any? = null
+    ) : Exception(message) {
+        /** El mensaje en el idioma de la app (los errores que manda la web llegan ya escritos). */
+        fun resolve(context: android.content.Context): String =
+            if (res == 0) message ?: "" else if (arg == null) context.getString(res) else context.getString(res, arg)
+    }
 
     fun interface ProgressListener {
         fun onProgress(sentBytes: Long, totalBytes: Long, fileIndex: Int, fileCount: Int)
@@ -109,14 +117,14 @@ class ClipUploader(private val endpoint: String = ENDPOINT) {
             val json = try {
                 JSONObject(text)
             } catch (e: Exception) {
-                throw UploadException("La web no ha respondido bien (código $code). Inténtalo más tarde.")
+                throw UploadException("La web no ha respondido bien (código $code)", R.string.upload_bad_response, code)
             }
             if (!json.optBoolean("ok", false)) {
                 throw UploadException(json.optString("error", "No se ha podido enviar."))
             }
             return json
         } catch (e: IOException) {
-            throw UploadException("No hay conexión con dashcams.es. Revisa internet y vuelve a intentarlo.")
+            throw UploadException("Sin conexión", R.string.upload_no_connection)
         } finally {
             conn.disconnect()
         }
@@ -170,7 +178,7 @@ class ClipUploader(private val endpoint: String = ENDPOINT) {
                 if (attempt < MAX_ATTEMPTS) Thread.sleep(1_500L * attempt)
             }
         }
-        throw UploadException("Se ha cortado la subida. Revisa tu conexión y vuelve a intentarlo.")
+        throw UploadException("Subida cortada", R.string.upload_cut)
     }
 
     companion object {

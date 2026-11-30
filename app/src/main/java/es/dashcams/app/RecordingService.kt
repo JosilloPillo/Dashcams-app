@@ -79,8 +79,8 @@ class RecordingService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && manager != null) {
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, "Grabación", NotificationManager.IMPORTANCE_LOW).apply {
-                    description = "Aviso de que Dashcams España está grabando"
+                NotificationChannel(CHANNEL_ID, getString(R.string.channel_recording), NotificationManager.IMPORTANCE_LOW).apply {
+                    description = getString(R.string.channel_recording_desc)
                     setShowBadge(false)
                 }
             )
@@ -99,12 +99,12 @@ class RecordingService : Service() {
 
         val notification = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_stat_rec)
-            .setContentTitle("Dashcams España está grabando")
-            .setContentText("Toca para volver a la app · «Guardar clip» guarda lo que acaba de pasar")
+            .setContentTitle(getString(R.string.notif_recording_title))
+            .setContentText(getString(R.string.notif_recording_text))
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(open)
-            .addAction(0, "Guardar clip", save)
+            .addAction(0, getString(R.string.notif_save), save)
             .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
@@ -162,8 +162,8 @@ class RecordingService : Service() {
             if (!androidx.core.app.NotificationManagerCompat.from(context).areNotificationsEnabled()) return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 manager.createNotificationChannel(
-                    NotificationChannel(ASK_CHANNEL_ID, "Avisos", NotificationManager.IMPORTANCE_HIGH).apply {
-                        description = "Aviso de que se sigue grabando cuando parece que has aparcado"
+                    NotificationChannel(ASK_CHANNEL_ID, context.getString(R.string.channel_alerts), NotificationManager.IMPORTANCE_HIGH).apply {
+                        description = context.getString(R.string.channel_alerts_desc)
                     }
                 )
             }
@@ -189,8 +189,8 @@ class RecordingService : Service() {
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setContentIntent(open)
                 .setAutoCancel(true)
-                .addAction(0, "Parar grabación", stop)
-                .addAction(0, "Seguir grabando", keep)
+                .addAction(0, context.getString(R.string.park_stop), stop)
+                .addAction(0, context.getString(R.string.park_keep), keep)
                 .setCategory(NotificationCompat.CATEGORY_REMINDER)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .build()

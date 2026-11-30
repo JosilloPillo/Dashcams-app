@@ -39,7 +39,7 @@ class WelcomeActivity : AppCompatActivity() {
             }
         }
 
-        binding.title.text = Brand.highlight("Tu móvil, ahora es una dashcam", "dashcam")
+        binding.title.text = Brand.highlight(getString(R.string.welcome_title), getString(R.string.welcome_title_highlight))
         Brand.enter(binding.content)
 
         binding.btnYoutube.setOnClickListener { open(Links.YOUTUBE) }
@@ -52,7 +52,7 @@ class WelcomeActivity : AppCompatActivity() {
         binding.switchReports.setOnCheckedChangeListener { _, on -> Reports.set(this, on) }
         binding.btnPrivacy.setOnClickListener { open(Reports.PRIVACY_URL) }
 
-        binding.btnStart.text = if (seen(this)) "Volver a la app" else "Empezar a grabar"
+        binding.btnStart.text = getString(if (seen(this)) R.string.welcome_back else R.string.welcome_start)
         binding.btnStart.setOnClickListener {
             val first = !seen(this)
             getSharedPreferences("ajustes", MODE_PRIVATE).edit().putBoolean(KEY_SEEN, true).apply()

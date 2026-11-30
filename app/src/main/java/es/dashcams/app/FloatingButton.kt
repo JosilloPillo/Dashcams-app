@@ -53,7 +53,7 @@ object FloatingButton {
         val root = FrameLayout(app).apply {
             background = ring
             elevation = 8 * dp
-            contentDescription = "Guardar clip"
+            contentDescription = app.getString(R.string.notif_save)
         }
         val icon = ImageView(app).apply {
             setImageResource(AppIcons.current(app).shield)
@@ -165,7 +165,7 @@ object FloatingButton {
         handler.postDelayed({
             ring.setStroke((3 * dp).toInt(), ContextCompat.getColor(context, R.color.rojo_rec))
         }, 1500)
-        Toast.makeText(context, "Clip guardado", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, context.getString(R.string.saved_chip_title), Toast.LENGTH_SHORT).show()
     }
 
     private fun openApp(context: Context) {

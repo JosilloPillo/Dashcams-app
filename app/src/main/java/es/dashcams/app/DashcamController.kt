@@ -229,14 +229,13 @@ class DashcamController(
                     val crashes = guard.getInt(KEY_BOTH_CRASHES, 0)
                     val pair = if (supportsBothCameras && crashes < 2) concurrentPair(provider) else null
                     if (crashes >= 2) {
-                        bothProblem = "la app se cerró sola dos veces al grabar con las dos cámaras en este móvil, " +
-                            "así que graba solo la carretera. Vuelve a elegir «Las dos a la vez» para reintentarlo."
+                        bothProblem = context.getString(R.string.both_problem_crashes)
                         Reports.problem("Cámara doble", "la app se cerró dos veces; se graba solo la carretera")
                     } else if (pair == null) {
                         bothProblem = if (supportsBothCameras) {
-                            "el móvil no ofrece la cámara trasera y la frontal juntas"
+                            context.getString(R.string.both_problem_no_pair)
                         } else {
-                            "el móvil no permite abrir dos cámaras a la vez (Android no se lo deja a otras apps)"
+                            context.getString(R.string.both_problem_unsupported)
                         }
                     } else {
                         // Con dos cámaras Android solo garantiza hasta 720p: pedir más hace que falle.
@@ -289,12 +288,12 @@ class DashcamController(
                                             .putInt(KEY_BOTH_CRASHES, 0).apply()
                                     }
                                 }, 30_000L)
-                                listener.onDashcamInfo("Grabando carretera e interior a la vez, en dos vídeos")
+                                listener.onDashcamInfo(context.getString(R.string.info_both_on))
                                 break
                             } catch (e: Exception) {
                                 lastError = e
                                 Reports.error("Cámara doble" + (pairIds?.let { " [cámaras $it]" } ?: ""), e)
-                                bothProblem = (pairIds?.let { "[cámaras $it] " } ?: "") +
+                                bothProblem = (pairIds?.let { context.getString(R.string.both_problem_ids, it) + " " } ?: "") +
                                     (e.message ?: e.javaClass.simpleName)
                                 for (effect in listOf(roadEffect, insideEffect)) {
                                     try {
@@ -308,8 +307,8 @@ class DashcamController(
                     if (camera == null) {
                         guard.edit().putBoolean(KEY_BOTH_TRYING, false).apply()
                         listener.onDashcamInfo(
-                            "No se han podido abrir las dos cámaras a la vez: grabando solo la carretera" +
-                                (bothProblem?.let { ". Motivo: $it" } ?: "")
+                            context.getString(R.string.info_both_failed) +
+                                (bothProblem?.let { ". " + context.getString(R.string.both_note_reason, it) } ?: "")
                         )
                     }
                 }
@@ -335,7 +334,7 @@ class DashcamController(
                                 overlayEffect = effect
                                 overlayActive = effect != null
                                 if (selector !== fallback && widest?.second == true) {
-                                    listener.onDashcamInfo("Usando la cámara gran angular")
+                                    listener.onDashcamInfo(context.getString(R.string.info_wide))
                                 }
                                 break@search
                             } catch (e: Exception) {
@@ -351,7 +350,7 @@ class DashcamController(
                 val bound = camera ?: throw (lastError ?: IllegalStateException("sin cámara"))
                 currentCamera = bound
                 if (!overlayActive) {
-                    listener.onDashcamInfo("Este móvil no permite poner la fecha y los datos dentro del vídeo")
+                    listener.onDashcamInfo(context.getString(R.string.info_no_overlay))
                 }
 
                 // Con las dos cámaras no tocamos el zoom: el móvil ya va justo de recursos.
@@ -362,7 +361,7 @@ class DashcamController(
                 listener.onCameraReady()
             } catch (e: Exception) {
                 Reports.error("Abrir la cámara", e)
-                listener.onDashcamError("No se pudo abrir la cámara: ${e.message}")
+                listener.onDashcamError(context.getString(R.string.error_open_camera, e.message ?: ""))
             }
         }, executor)
     }
@@ -426,7 +425,7 @@ class DashcamController(
         drawer: OverlayRenderer = renderer
     ): OverlayEffect {
         val effect = OverlayEffect(targets, 0, onHandler) { error ->
-            handler.post { listener.onDashcamInfo("Fallo al dibujar los datos en el vídeo: ${error.message}") }
+            handler.post { listener.onDashcamInfo(context.getString(R.string.info_overlay_failed, error.message ?: "")) }
         }
         effect.setOnDrawListener { frame -> drawer.draw(frame) }
         return effect
@@ -565,7 +564,7 @@ class DashcamController(
                 applied = true
                 camera.cameraControl.setZoomRatio(state.minZoomRatio)
                 listener.onDashcamInfo(
-                    String.format(java.util.Locale.forLanguageTag("es-ES"), "Gran angular activado (zoom %.1fx)", state.minZoomRatio)
+                    context.getString(R.string.info_wide_zoom, String.format(java.util.Locale.forLanguageTag("es-ES"), "%.1f", state.minZoomRatio))
                 )
             }
         }
@@ -664,7 +663,7 @@ class DashcamController(
             pendingProtection.remove(file)
             loopWanted = false
             Reports.error("Empezar a grabar", e)
-            listener.onDashcamError("No se pudo empezar a grabar: ${e.message}")
+            listener.onDashcamError(context.getString(R.string.error_start_recording, e.message ?: ""))
         }
     }
 
@@ -712,8 +711,8 @@ class DashcamController(
             if (reportStop) {
                 reportStop = false
                 listener.onDashcamInfo(
-                    if (hasData) "Grabación parada. El último trozo está en Clips › Últimos minutos"
-                    else "Grabación parada, pero el último trozo no se ha podido guardar (código $error)"
+                    if (hasData) context.getString(R.string.info_stopped)
+                    else context.getString(R.string.info_stopped_lost, error)
                 )
             }
             return
@@ -727,7 +726,7 @@ class DashcamController(
             if (failures >= MAX_FAILURES) {
                 loopWanted = false
                 listener.onDashcamError(
-                    "La grabación ha fallado varias veces seguidas (código $error). Cierra y vuelve a abrir la app."
+                    context.getString(R.string.error_repeated, error)
                 )
             } else {
                 handler.postDelayed({ if (loopWanted && recording == null) startSegment() }, RETRY_DELAY_MS)
@@ -832,7 +831,7 @@ class DashcamController(
             } catch (e: Exception) {
                 pendingProtection.remove(file)
                 running = false
-                listener.onDashcamInfo("No se ha podido grabar el interior: ${e.message}")
+                listener.onDashcamInfo(context.getString(R.string.info_inside_failed, e.message ?: ""))
             }
         }
 
@@ -869,7 +868,7 @@ class DashcamController(
                 failures++
                 if (failures >= MAX_FAILURES) {
                     running = false
-                    listener.onDashcamInfo("El vídeo del interior ha dejado de grabarse (código $error)")
+                    listener.onDashcamInfo(context.getString(R.string.info_inside_stopped, error))
                 } else {
                     handler.postDelayed({ if (running && recording == null) startSegment() }, RETRY_DELAY_MS)
                 }

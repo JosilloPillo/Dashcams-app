@@ -1,5 +1,6 @@
 package es.dashcams.app
 
+import android.content.Context
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
@@ -105,7 +106,7 @@ class GalleryActivity : AppCompatActivity() {
     private fun confirmDelete(file: File) {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.delete_title)
-            .setMessage(ClipNames.title(file) + "\n" + ClipNames.subtitle(file))
+            .setMessage(ClipNames.title(file) + "\n" + ClipNames.subtitle(this, file))
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
                 file.delete()
@@ -118,9 +119,9 @@ class GalleryActivity : AppCompatActivity() {
     private fun keep(file: File) {
         val stamp = ClipNames.stampOf(file) ?: ClipStorage.stamp(file.lastModified())
         if (storage.protect(file, stamp, 2) != null) {
-            Toast.makeText(this, "Guardado en Eventos", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_moved_to_events), Toast.LENGTH_SHORT).show()
         } else {
-            Toast.makeText(this, "No se ha podido guardar", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_move_failed), Toast.LENGTH_SHORT).show()
         }
         refresh()
     }
@@ -155,7 +156,7 @@ class ClipAdapter(
     fun submit(list: List<File>, showingLoop: Boolean, usedLoopBytes: Long = 0L, limitBytes: Long = 0L) {
         loopBytes = usedLoopBytes
         loopLimit = limitBytes
-        items = if (showingLoop) list else ClipNames.eventGroups(list).flatMap { listOf(ClipNames.groupTitle(it)) + it }
+        items = if (showingLoop) list else ClipNames.eventGroups(list).flatMap { listOf(ClipNames.groupTitle(this, it)) + it }
         loop = showingLoop
         notifyDataSetChanged()
     }
@@ -189,14 +190,14 @@ class ClipAdapter(
         val ctx = b.root.context
         if (loop) {
             b.kickerText.setText(R.string.tab_loop)
-            b.title.text = Brand.highlight("Últimos minutos", "minutos")
+            b.title.text = Brand.highlight(getString(R.string.tab_loop), getString(R.string.tab_loop_highlight))
             val gb = { bytes: Long -> String.format(java.util.Locale("es", "ES"), "%.1f", bytes / 1073741824.0) }
-            b.subtitle.text = ctx.getString(R.string.loop_subtitle) +
-                "\nOcupa ${gb(loopBytes)} GB de ${gb(loopLimit)} GB: al llegar al límite se borran los más viejos."
+            b.subtitle.text = ctx.getString(R.string.loop_subtitle) + "\n" +
+                ctx.getString(R.string.loop_usage, gb(loopBytes), gb(loopLimit))
             b.emptyText.setText(R.string.loop_empty)
         } else {
             b.kickerText.setText(R.string.gallery_kicker)
-            b.title.text = Brand.highlight("Clips guardados", "guardados")
+            b.title.text = Brand.highlight(getString(R.string.gallery_title), getString(R.string.gallery_title_highlight))
             b.subtitle.setText(R.string.gallery_subtitle)
             b.emptyText.setText(R.string.gallery_empty)
         }
@@ -228,13 +229,13 @@ class ClipAdapter(
         if (loop) {
             // Tramo de la grabación normal: se puede guardar como evento
             b.partCircle.text = ClipNames.cameraBadge(file)
-            b.subtitle.text = ClipNames.loopSubtitle(file)
+            b.subtitle.text = ClipNames.loopSubtitle(b.root.context, file)
             b.btnDelete.setText(R.string.keep)
             b.btnDelete.setTextColor(ContextCompat.getColor(ctx, R.color.verde_ok))
             b.btnDelete.setOnClickListener { onKeep(file) }
         } else {
             b.partCircle.text = ClipNames.cameraBadge(file)
-            b.subtitle.text = ClipNames.subtitle(file)
+            b.subtitle.text = ClipNames.subtitle(b.root.context, file)
             b.btnDelete.setText(R.string.delete)
             b.btnDelete.setTextColor(ContextCompat.getColor(ctx, R.color.rojo_marca))
             b.btnDelete.setOnClickListener { onDelete(file) }
@@ -350,34 +351,38 @@ object ClipNames {
     /** Letra del círculo de la tarjeta. Los clips antiguos no la llevan: se asume la carretera. */
     fun cameraBadge(file: File): String = camera(file).ifEmpty { "F" }
 
-    private fun cameraText(file: File): String = when (cameraBadge(file)) {
-        "I" -> "Interior"
-        "FI" -> "Carretera + interior"
-        else -> "Carretera"
-    }
+    private fun cameraText(ctx: Context, file: File): String = ctx.getString(
+        when (cameraBadge(file)) {
+            "I" -> R.string.cam_inside
+            "FI" -> R.string.cam_both
+            else -> R.string.cam_road
+        }
+    )
 
-    fun subtitle(file: File): String {
+    private fun seqText(ctx: Context, file: File): String =
+        seqOf(file)?.let { " · " + ctx.getString(R.string.clip_number, it) } ?: ""
+
+    fun subtitle(ctx: Context, file: File): String {
         val part = when (part(file)) {
-            1 -> " · minuto anterior al aviso"
-            2 -> " · minuto del aviso"
-            3 -> " · minuto siguiente al aviso"
-            else -> seqOf(file)?.let { " · nº $it" } ?: ""
+            1 -> " · " + ctx.getString(R.string.part_before)
+            2 -> " · " + ctx.getString(R.string.part_event)
+            3 -> " · " + ctx.getString(R.string.part_after)
+            else -> seqText(ctx, file)
         }
         val mb = file.length() / (1024 * 1024)
-        return "${cameraText(file)}$part · $mb MB"
+        return "${cameraText(ctx, file)}$part · $mb MB"
     }
 
     /** Cabecera de un evento en la lista: "24/11/2026 · 22:07 · 2 vídeos". */
-    fun groupTitle(group: List<File>): String {
+    fun groupTitle(ctx: Context, group: List<File>): String {
         val f = fields(group.first())
         val n = group.size
-        val videos = if (n == 1) "1 vídeo" else "$n vídeos"
+        val videos = ctx.resources.getQuantityString(R.plurals.videos, n, n)
         return if (f == null) videos else "${f[0]}/${f[1]}/${f[2]} · ${f[3]}:${f[4]} · $videos"
     }
 
-    fun loopSubtitle(file: File): String {
+    fun loopSubtitle(ctx: Context, file: File): String {
         val mb = file.length() / (1024 * 1024)
-        val seq = seqOf(file)?.let { " · nº $it" } ?: ""
-        return "${cameraText(file)}$seq · se borrará sola · $mb MB"
+        return "${cameraText(ctx, file)}${seqText(ctx, file)} · ${ctx.getString(R.string.loop_will_delete)} · $mb MB"
     }
 }

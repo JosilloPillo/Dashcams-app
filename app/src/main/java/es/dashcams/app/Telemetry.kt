@@ -48,6 +48,10 @@ object Telemetry {
     fun speedText(): String =
         if (fresh() && speedKmh >= 0f) String.format(Locale.US, "%.0f km/h", speedKmh) else "-- km/h"
 
+    /** Texto del vídeo sin señal GPS (lo pone la pantalla principal en el idioma de la app). */
+    @Volatile
+    var searchingText = "GPS: buscando señal…"
+
     fun coordsText(): String =
         if (fresh()) {
             String.format(
@@ -56,7 +60,7 @@ object Telemetry {
                 abs(lon), if (lon >= 0) "E" else "O"
             )
         } else {
-            "GPS: buscando señal…"
+            searchingText
         }
 }
 

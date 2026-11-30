@@ -37,7 +37,7 @@ class SendClipActivity : AppCompatActivity() {
 
     private val blockBackWhileSending = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
-            Toast.makeText(this@SendClipActivity, "Espera a que termine el envío", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this@SendClipActivity, getString(R.string.send_wait), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -50,7 +50,7 @@ class SendClipActivity : AppCompatActivity() {
 
         // Cabecera como en los vídeos: marca, kicker, título con una palabra en degradado
         binding.brandText.text = Brand.wordmark()
-        binding.title.text = Brand.highlight("Envíalo al canal", "canal")
+        binding.title.text = Brand.highlight(getString(R.string.send_heading), getString(R.string.send_heading_highlight))
         Brand.enter(binding.kicker, delayMs = 50, fromDp = -12f, durationMs = 400)
         Brand.enter(binding.title, delayMs = 150, fromDp = 20f)
         // La carretera solo se mueve mientras se sube el vídeo
@@ -59,16 +59,16 @@ class SendClipActivity : AppCompatActivity() {
         val chosen = intent.getStringExtra(EXTRA_FILE)?.let { File(it) }
         val eventFiles = if (chosen == null) emptyList() else ClipNames.eventParts(chosen, ClipStorage(this).savedClips())
         if (eventFiles.isEmpty()) {
-            Toast.makeText(this, "No se encuentra el clip", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.send_not_found), Toast.LENGTH_SHORT).show()
             finish()
             return
         }
-        binding.eventText.text = "Evento del " + ClipNames.title(eventFiles.first())
+        binding.eventText.text = getString(R.string.send_event, ClipNames.title(eventFiles.first()))
 
         val navy = ContextCompat.getColor(this, R.color.azul_marino)
         for (file in eventFiles) {
             val check = CheckBox(this).apply {
-                text = ClipNames.subtitle(file)
+                text = ClipNames.subtitle(this, file)
                 isChecked = true
                 setTextColor(navy)
                 buttonTintList = ColorStateList.valueOf(navy)
@@ -93,7 +93,7 @@ class SendClipActivity : AppCompatActivity() {
 
     private fun updateSize() {
         val bytes = selectedFiles().sumOf { it.length() }
-        binding.sizeText.text = String.format(spanish, "Total: %.0f MB", bytes / (1024f * 1024f))
+        binding.sizeText.text = getString(R.string.send_total, String.format(spanish, "%.0f", bytes / (1024f * 1024f)))
     }
 
     private fun value(input: TextInputEditText): String = input.text?.toString()?.trim().orEmpty()
@@ -105,18 +105,18 @@ class SendClipActivity : AppCompatActivity() {
         binding.layoutCorreo.error = null
 
         val problem = when {
-            files.isEmpty() -> "Elige al menos un vídeo."
+            files.isEmpty() -> getString(R.string.send_pick_one)
             !Patterns.EMAIL_ADDRESS.matcher(correo).matches() -> {
-                binding.layoutCorreo.error = "Revisa el correo"
-                "Pon un correo válido para que podamos avisarte si lo publicamos."
+                binding.layoutCorreo.error = getString(R.string.send_check_email)
+                getString(R.string.send_bad_email)
             }
             !(binding.checkAutor.isChecked && binding.checkCesion.isChecked &&
                 binding.checkEdad.isChecked && binding.checkPrivacidad.isChecked) ->
-                "Tienes que marcar las cuatro casillas para enviar."
+                getString(R.string.send_need_checks)
             else -> null
         }
         if (problem != null) {
-            showResult(ok = false, title = "Falta algo", text = problem)
+            showResult(ok = false, title = getString(R.string.send_missing), text = problem)
             return
         }
         binding.resultChip.isVisible = false
@@ -138,7 +138,7 @@ class SendClipActivity : AppCompatActivity() {
             .put("privacidad", true)
 
         setSending(true)
-        binding.statusText.text = "Preparando la subida…"
+        binding.statusText.text = getString(R.string.send_preparing)
 
         thread(name = "subida-clip") {
             try {
@@ -147,7 +147,7 @@ class SendClipActivity : AppCompatActivity() {
                 }
                 main.post { onSent(files.size) }
             } catch (e: Exception) {
-                val message = e.message ?: "No se ha podido enviar. Inténtalo de nuevo."
+                val message = (e as? ClipUploader.UploadException)?.let { it.resolve(this) } ?: e.message ?: getString(R.string.send_failed_generic)
                 main.post { onFailed(message) }
             }
         }
@@ -156,10 +156,9 @@ class SendClipActivity : AppCompatActivity() {
     private fun showProgress(sent: Long, total: Long, index: Int, count: Int) {
         val percent = if (total > 0) (sent * 100 / total).toInt().coerceIn(0, 99) else 0
         binding.progress.setProgressCompat(percent, true)
-        binding.statusText.text = String.format(
-            spanish,
-            "Subiendo vídeo %d de %d: %d %% (%.0f de %.0f MB). No cierres la app.",
-            index + 1, count, percent, sent / 1048576f, total / 1048576f
+        binding.statusText.text = getString(
+            R.string.send_progress, index + 1, count, percent,
+            String.format(spanish, "%.0f", sent / 1048576f), String.format(spanish, "%.0f", total / 1048576f)
         )
     }
 
@@ -171,11 +170,12 @@ class SendClipActivity : AppCompatActivity() {
         binding.statusText.text = ""
         showResult(
             ok = true,
-            title = "¡Clip enviado!",
-            text = "Gracias$thanks. Hemos recibido ${if (count > 1) "$count vídeos" else "tu vídeo"}. " +
-                "Si lo publicamos, te avisaremos por correo."
+            title = getString(R.string.send_done_title),
+            text = getString(R.string.send_thanks, thanks) + " " +
+                resources.getQuantityString(R.plurals.send_received, count, count) + " " +
+                getString(R.string.send_will_notify)
         )
-        binding.btnSend.text = "Enviado"
+        binding.btnSend.setText(R.string.send_done_button)
         binding.btnSend.isEnabled = false
         binding.btnSend.alpha = 0.6f
     }
@@ -184,8 +184,8 @@ class SendClipActivity : AppCompatActivity() {
         setSending(false)
         binding.progress.isVisible = false
         binding.statusText.text = ""
-        showResult(ok = false, title = "No se ha enviado", text = message)
-        binding.btnSend.text = "Volver a intentarlo"
+        showResult(ok = false, title = getString(R.string.send_failed_title), text = message)
+        binding.btnSend.setText(R.string.send_retry)
     }
 
     /** Chip de resultado de la guía: check verde si ha ido bien, aviso rojo si no. */

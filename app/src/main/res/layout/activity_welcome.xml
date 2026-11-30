@@ -31,7 +31,7 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="14dp"
-            android:text="Bienvenido" />
+            android:text="@string/welcome_kicker" />
 
         <TextView
             android:id="@+id/title"
@@ -41,7 +41,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="4dp"
             android:gravity="center"
-            android:text="Tu móvil, ahora es una dashcam" />
+            android:text="@string/welcome_title" />
 
         <TextView
             style="@style/Dashcams.Support"
@@ -49,7 +49,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Gratis, sin anuncios y sin cuentas. Hecha por Dashcams España." />
+            android:text="@string/welcome_subtitle" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -63,7 +63,7 @@
                 style="@style/Dashcams.KickerText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Cómo funciona"
+                android:text="@string/welcome_how"
                 android:textColor="@color/amarillo" />
 
             <TextView
@@ -72,7 +72,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Graba sin parar en trozos de 1 minuto. Lo viejo se va borrando solo para dejar sitio." />
+                android:text="@string/welcome_how_1" />
 
             <TextView
                 style="@style/Dashcams.Support"
@@ -80,7 +80,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Cuando pase algo, pulsa GUARDAR, di la frase de voz o toca «Guardar clip» en la notificación: ese momento queda guardado y no se borra nunca." />
+                android:text="@string/welcome_how_2" />
 
             <TextView
                 style="@style/Dashcams.Support"
@@ -88,7 +88,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Todo se queda en tu móvil. Nada se envía a ningún sitio salvo los clips que tú decidas mandarnos." />
+                android:text="@string/welcome_how_3" />
 
         </LinearLayout>
 
@@ -104,7 +104,7 @@
                 style="@style/Dashcams.KickerText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Permisos que te vamos a pedir"
+                android:text="@string/welcome_permissions"
                 android:textColor="@color/amarillo" />
 
             <TextView
@@ -112,7 +112,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:fontFamily="@font/public_sans_semibold"
-                android:text="Cámara"
+                android:text="@string/perm_camera"
                 android:textColor="@android:color/white"
                 android:textSize="16sp" />
 
@@ -122,14 +122,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Para grabar la carretera (y el interior si lo eliges)." />
+                android:text="@string/perm_camera_text" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:fontFamily="@font/public_sans_semibold"
-                android:text="Micrófono"
+                android:text="@string/perm_mic"
                 android:textColor="@android:color/white"
                 android:textSize="16sp" />
 
@@ -139,14 +139,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Para grabar el sonido. Lo puedes apagar en Ajustes, y también lo usa el control por voz si lo activas." />
+                android:text="@string/perm_mic_text" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:fontFamily="@font/public_sans_semibold"
-                android:text="Ubicación"
+                android:text="@string/perm_location"
                 android:textColor="@android:color/white"
                 android:textSize="16sp" />
 
@@ -156,14 +156,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Solo para poner la velocidad y las coordenadas dentro del vídeo. Se puede quitar en Ajustes." />
+                android:text="@string/perm_location_text" />
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:fontFamily="@font/public_sans_semibold"
-                android:text="Notificaciones"
+                android:text="@string/perm_notifications"
                 android:textColor="@android:color/white"
                 android:textSize="16sp" />
 
@@ -173,7 +173,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Para que, con la app fuera, veas que está grabando y tengas el botón «Guardar clip»." />
+                android:text="@string/perm_notifications_text" />
 
         </LinearLayout>
 
@@ -189,7 +189,7 @@
                 style="@style/Dashcams.KickerText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Consejos para colocar el móvil"
+                android:text="@string/welcome_tips"
                 android:textColor="@color/amarillo" />
 
             <TextView
@@ -198,7 +198,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Usa un móvil viejo que ya no uses, con un soporte firme: si vibra, el vídeo sale movido." />
+                android:text="@string/tip_1" />
 
             <TextView
                 style="@style/Dashcams.Support"
@@ -206,7 +206,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Ponlo centrado, detrás del retrovisor, sin tapar tu visión ni la zona del limpiaparabrisas." />
+                android:text="@string/tip_2" />
 
             <TextView
                 style="@style/Dashcams.Support"
@@ -214,7 +214,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Déjalo enchufado con un cargador de coche de 2 A o más y un cable largo." />
+                android:text="@string/tip_3" />
 
             <TextView
                 style="@style/Dashcams.Support"
@@ -222,7 +222,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Evita el sol directo en verano: si se calienta mucho, la app avisa y para." />
+                android:text="@string/tip_4" />
 
             <TextView
                 style="@style/Dashcams.Support"
@@ -230,7 +230,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Configúralo antes de arrancar. Conduciendo, guarda los clips con la voz." />
+                android:text="@string/tip_5" />
 
         </LinearLayout>
 
@@ -246,7 +246,7 @@
                 style="@style/Dashcams.KickerText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Síguenos"
+                android:text="@string/welcome_follow"
                 android:textColor="@color/amarillo" />
 
             <TextView
@@ -255,7 +255,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="Los mejores clips que nos mandáis salen en el canal. El soporte antivibraciones y el cable largo los tienes en la tienda." />
+                android:text="@string/welcome_follow_text" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -313,7 +313,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_tab"
-                android:text="dashcams.es · comparativa de dashcams"
+                android:text="@string/welcome_web"
                 android:textSize="14sp" />
 
             <androidx.appcompat.widget.AppCompatButton
@@ -323,7 +323,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_tab"
-                android:text="Tienda: soporte, cable y merch"
+                android:text="@string/welcome_shop"
                 android:textSize="14sp" />
 
         </LinearLayout>
@@ -367,6 +367,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="22dp"
             android:background="@drawable/bg_cta"
-            android:text="Empezar a grabar" />
+            android:text="@string/welcome_start" />
     </LinearLayout>
 </ScrollView>

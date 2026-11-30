@@ -129,16 +129,16 @@ class MainActivity : AppCompatActivity(),
             if ((dashcam.soundOn || voiceOn) && !hasAudioPermission()) {
                 Toast.makeText(
                     this,
-                    "Sin permiso de micrófono no hay sonido ni control por voz. Puedes darlo en Ajustes > Aplicaciones.",
+                    getString(R.string.toast_no_mic),
                     Toast.LENGTH_LONG
                 ).show()
             } else if (dashcam.soundOn && dashcam.isLoopRunning) {
-                Toast.makeText(this, "El sonido se grabará desde el siguiente minuto", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.toast_sound_next), Toast.LENGTH_SHORT).show()
             }
             if (wantsLocation() && !location.hasPermission()) {
                 Toast.makeText(
                     this,
-                    "Sin permiso de ubicación el vídeo no lleva velocidad ni coordenadas.",
+                    getString(R.string.toast_no_location),
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -156,7 +156,7 @@ class MainActivity : AppCompatActivity(),
             charging = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
             // Se ha quitado el cargador grabando: lo normal es que hayas apagado el coche
             if (wasCharging == true && !charging && dashcam.isLoopRunning && !parkAsked) {
-                askParked("Se ha desconectado el cargador")
+                askParked(getString(R.string.park_reason_charger))
             }
             wasCharging = charging
             checkHeat()
@@ -164,7 +164,7 @@ class MainActivity : AppCompatActivity(),
             // con el vídeo abierto, ese minuto no se puede reproducir.
             if (!charging && batteryLevel in 0..2 && dashcam.isLoopRunning) {
                 dashcam.stopLoop()
-                Toast.makeText(context, "Batería casi agotada: grabación parada para no perder el vídeo", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, getString(R.string.toast_battery_low), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -209,6 +209,7 @@ class MainActivity : AppCompatActivity(),
         }
         CrashLog.install(this)
         Reports.init(this)
+        Telemetry.searchingText = getString(R.string.overlay_gps_searching)
         CrashLog.beforeCrash = { if (::dashcam.isInitialized) dashcam.stopLoop() }
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -304,8 +305,8 @@ class MainActivity : AppCompatActivity(),
             backgroundFailed = false
             Toast.makeText(
                 this,
-                "Android no ha dejado seguir grabando con la app fuera" +
-                    (RecordingService.lastError?.let { ": $it" } ?: ". Mira Ajustes > Segundo plano."),
+                RecordingService.lastError?.let { getString(R.string.toast_background_failed_reason, it) }
+                    ?: getString(R.string.toast_background_failed),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -535,7 +536,7 @@ class MainActivity : AppCompatActivity(),
             userStopped = true
             dashcam.stopLoop(report = true)
         } else if (batteryTemp >= HEAT_STOP_C) {
-            Toast.makeText(this, "El móvil está demasiado caliente para grabar", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, getString(R.string.toast_too_hot), Toast.LENGTH_LONG).show()
         } else {
             pausedForHeat = false
             userStopped = false
@@ -555,7 +556,7 @@ class MainActivity : AppCompatActivity(),
         settings = s
         sheet.setOnDismissListener { settings = null }
 
-        s.title.text = Brand.highlight("Ajustes", "Ajustes")
+        s.title.text = Brand.highlight(getString(R.string.settings), getString(R.string.settings))
         refreshSettings(s)
         buildIconRow(s)
 
@@ -615,9 +616,9 @@ class MainActivity : AppCompatActivity(),
             if (Reports.isOn(this)) {
                 Reports.problem("Prueba", "informe de prueba enviado desde Ajustes")
                 Reports.flush()
-                Toast.makeText(this, "Informe de prueba enviado", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.toast_test_report), Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(this, "Activa antes «Enviar informes de fallos»", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.toast_enable_reports_first), Toast.LENGTH_SHORT).show()
             }
             true
         }
@@ -627,6 +628,7 @@ class MainActivity : AppCompatActivity(),
             } catch (ignored: Exception) {
             }
         }
+        s.btnLanguage.setOnClickListener { chooseLanguage(s) }
         s.btnWelcome.setOnClickListener {
             inAppScreen = true // es una pantalla de la propia app: ni parar ni sacar el botón flotante
             startActivity(Intent(this, WelcomeActivity::class.java))
@@ -691,28 +693,29 @@ class MainActivity : AppCompatActivity(),
         val micOk = hasAudioPermission()
         s.switchSound.isChecked = dashcam.soundOn && micOk
         s.soundNote.text = when {
-            !micOk -> "Falta el permiso de micrófono. Activa el interruptor para pedirlo."
-            dashcam.soundOn -> "Se graba el sonido del interior del coche."
-            else -> "Los vídeos se graban sin sonido."
+            !micOk -> getString(R.string.sound_note_no_mic)
+            dashcam.soundOn -> getString(R.string.sound_note_on)
+            else -> getString(R.string.sound_note_off)
         }
         s.switchBeep.isChecked = beepOn
         s.switchFit.isChecked = fitPreview
         s.switchAutoDark.isChecked = autoDarkOn
         s.switchReports.isChecked = Reports.isOn(this)
+        s.btnLanguage.text = getString(R.string.language_button, currentLanguageName())
 
         // Datos en el vídeo
         s.switchSpeed.isChecked = Telemetry.showSpeed
         s.switchCoords.isChecked = Telemetry.showCoords
         s.overlayNote.text = if (dashcam.isCameraReady && !dashcam.overlayActive) {
-            "Este móvil no permite poner datos dentro del vídeo, así que no saldrán ni la fecha ni lo demás."
+            getString(R.string.overlay_note_unsupported)
         } else {
-            "La fecha, la hora y el escudo con dashcams.es salen siempre. La velocidad y las coordenadas puedes quitarlas."
+            getString(R.string.overlay_note)
         }
         s.locationNote.text = when {
-            !wantsLocation() -> "El GPS está apagado: no se usa la ubicación."
-            !location.hasPermission() -> "Falta el permiso de ubicación: activa velocidad o coordenadas para pedirlo."
-            !Telemetry.hasFix -> "Buscando señal GPS… (al aire libre tarda menos de un minuto)."
-            else -> "GPS funcionando. La velocidad es orientativa. La ubicación solo va al vídeo, no sale del móvil."
+            !wantsLocation() -> getString(R.string.location_note_off)
+            !location.hasPermission() -> getString(R.string.location_note_no_permission)
+            !Telemetry.hasFix -> getString(R.string.location_note_searching)
+            else -> getString(R.string.location_note_ok)
         }
 
         // Segundo plano
@@ -720,26 +723,27 @@ class MainActivity : AppCompatActivity(),
         val power = getSystemService(PowerManager::class.java)
         val unrestricted = power?.isIgnoringBatteryOptimizations(packageName) == true
         s.backgroundNote.text = when {
-            !keepInBackground -> "Al salir de la app se para la grabación y sigue al volver."
-            unrestricted -> "Si sales de la app sigue grabando (verás una notificación con «Guardar clip»). Al pulsar Atrás se para."
-            else -> "Si sales de la app sigue grabando, con una notificación con «Guardar clip». Algunos móviles (Xiaomi, Huawei, Oppo…) cierran las apps para ahorrar batería: pulsa el botón de abajo y quita la restricción a Dashcams España."
+            !keepInBackground -> getString(R.string.background_note_off)
+            unrestricted -> getString(R.string.background_note_ok)
+            else -> getString(R.string.background_note_restricted)
         }
         RecordingService.lastError?.let { err ->
-            if (keepInBackground) s.backgroundNote.append("\nÚltimo fallo al salir de la app: $err")
+            if (keepInBackground) s.backgroundNote.append("\n" + getString(R.string.background_last_error, err))
         }
         val store = ClipStorage(this)
         val gbText = { b: Long -> String.format(java.util.Locale("es", "ES"), "%.1f", b / ClipStorage.GB.toDouble()) }
         val limitGb = store.loopLimitGb()
-        s.btnLimit.text = "Espacio para la grabación normal: $limitGb GB"
-        s.limitNote.text = "Ahora ocupa ${gbText(store.loopUsedBytes())} GB y quedan ${gbText(store.freeBytes())} GB libres en el móvil. " +
-            "Más o menos ${limitGb * 7} minutos de grabación en Full HD. Los eventos no cuentan y no se borran nunca."
+        s.btnLimit.text = getString(R.string.limit_button, limitGb)
+        s.limitNote.text = getString(
+            R.string.limit_note, gbText(store.loopUsedBytes()), gbText(store.freeBytes()), limitGb * 7
+        )
         s.switchBubble.isChecked = bubbleOn
         s.switchBubble.isEnabled = keepInBackground
         s.bubbleNote.text = when {
-            !keepInBackground -> "Necesita que la grabación siga en segundo plano."
-            !bubbleOn -> "Al salir de la app no aparecerá el botón flotante."
-            !FloatingButton.canShow(this) -> "Falta el permiso «Mostrar sobre otras apps». Toca aquí para darlo."
-            else -> "Al salir de la app aparece el escudo flotante: tócalo para guardar un clip, mantenlo pulsado para volver a la app y arrástralo para moverlo."
+            !keepInBackground -> getString(R.string.bubble_note_needs_background)
+            !bubbleOn -> getString(R.string.bubble_note_off)
+            !FloatingButton.canShow(this) -> getString(R.string.bubble_note_no_permission)
+            else -> getString(R.string.bubble_note_on)
         }
         s.btnBattery.isVisible = !unrestricted
 
@@ -748,13 +752,13 @@ class MainActivity : AppCompatActivity(),
         checkCameraRadio(s)
         s.bothNote.text = when {
             dashcam.bothActive ->
-                "Grabando las dos a la vez en dos vídeos separados: uno de la carretera (F) y otro del interior (I), a 720p. Gasta más batería y calienta más el móvil. La ventanita del interior se puede arrastrar a cualquier esquina."
+                getString(R.string.both_note_active)
             dashcam.cameraMode == DashcamController.CameraMode.BOTH ->
-                "Has elegido las dos a la vez, pero el móvil no ha podido abrirlas juntas: se está grabando solo la carretera." +
-                    (dashcam.bothProblem?.let { "\nMotivo: $it" } ?: "")
+                getString(R.string.both_note_failed) +
+                    (dashcam.bothProblem?.let { "\n" + getString(R.string.both_note_reason, it) } ?: "")
             dashcam.supportsBothCameras ->
-                "Tu móvil puede usar las dos cámaras a la vez: graba la carretera y el interior en dos vídeos separados."
-            else -> "Tu móvil no deja a otras apps abrir las dos cámaras a la vez (aunque su propia app de cámara sí pueda): se graba una u otra."
+                getString(R.string.both_note_supported)
+            else -> getString(R.string.both_note_unsupported)
         }
 
         s.switchVoice.isChecked = voiceOn
@@ -767,13 +771,13 @@ class MainActivity : AppCompatActivity(),
         )
         s.voiceProgress.isVisible = voice.isDownloading
         s.voiceNote.text = when {
-            voice.isDownloading -> "Descargando el reconocedor de voz…"
-            !voiceOn -> "Funciona sin internet. Al activarlo se descarga una vez el reconocedor de español (39 MB). Lo que dices no sale del móvil."
-            !micOk -> "Falta el permiso de micrófono."
-            voice.failed -> "El reconocedor no ha podido arrancar en este móvil. Prueba a apagar «Grabar sonido»: algunos móviles no dejan usar el micrófono para las dos cosas a la vez."
-            !voice.isModelReady -> "Falta descargar el reconocedor de voz."
-            voice.isListening -> "Escuchando. Di ${voice.phrase.label}, sola y con una pausa, y se guarda el clip."
-            else -> "Se activa solo mientras se graba."
+            voice.isDownloading -> getString(R.string.voice_note_downloading)
+            !voiceOn -> getString(R.string.voice_note_off)
+            !micOk -> getString(R.string.voice_note_no_mic)
+            voice.failed -> getString(R.string.voice_note_failed)
+            !voice.isModelReady -> getString(R.string.voice_note_no_model)
+            voice.isListening -> getString(R.string.voice_note_listening, voice.phrase.label)
+            else -> getString(R.string.voice_note_idle)
         }
     }
 
@@ -811,14 +815,14 @@ class MainActivity : AppCompatActivity(),
         lp.height = w * 504 / 960
         binding.promoImage.layoutParams = lp
         binding.promoImage.setImageResource(promo.image)
-        binding.promoCta.text = promo.cta
+        binding.promoCta.setText(promo.cta)
         val hide = Runnable { hidePromo() }
         val open = View.OnClickListener {
             hidePromo()
             if (promo.url == null) {
                 inAppScreen = true
                 startActivity(Intent(this, GalleryActivity::class.java))
-                Toast.makeText(this, "Elige un clip y toca Compartir › dashcams.es", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.toast_pick_clip), Toast.LENGTH_LONG).show()
             } else {
                 try {
                     startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(promo.url)))
@@ -934,10 +938,10 @@ class MainActivity : AppCompatActivity(),
         // Solo se ofrece lo que cabe: lo ya grabado + lo libre, dejando 2 GB al móvil.
         val room = store.loopUsedBytes() + store.freeBytes() - 2 * ClipStorage.GB
         val options = ClipStorage.LIMIT_OPTIONS.filter { it == 3 || it * ClipStorage.GB <= room }
-        val labels = options.map { "$it GB · unos ${it * 7} min en Full HD" }.toTypedArray()
+        val labels = options.map { getString(R.string.limit_option, it, it * 7) }.toTypedArray()
         val current = options.indexOf(store.loopLimitGb()).coerceAtLeast(0)
         MaterialAlertDialogBuilder(this)
-            .setTitle("Espacio para la grabación normal")
+            .setTitle(R.string.limit_title)
             .setSingleChoiceItems(labels, current) { dialog, which ->
                 store.setLoopLimitGb(options[which])
                 refreshSettings(s)
@@ -947,25 +951,51 @@ class MainActivity : AppCompatActivity(),
             .show()
     }
 
+    /** Idiomas de la app: código y nombre en su propio idioma ("" = el del móvil). */
+    private val languages = listOf("es" to "Castellano", "ca" to "Català", "gl" to "Galego", "eu" to "Euskara")
+
+    private fun currentLanguageName(): String {
+        val tag = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()[0]?.language
+        return languages.firstOrNull { it.first == tag }?.second ?: getString(R.string.language_system)
+    }
+
+    private fun chooseLanguage(s: SheetSettingsBinding) {
+        val tag = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()[0]?.language
+        val names = (listOf(getString(R.string.language_system)) + languages.map { it.second }).toTypedArray()
+        val current = languages.indexOfFirst { it.first == tag } + 1
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.settings_language)
+            .setSingleChoiceItems(names, current) { dialog, which ->
+                dialog.dismiss()
+                if (which == current) return@setSingleChoiceItems
+                val locales = if (which == 0) androidx.core.os.LocaleListCompat.getEmptyLocaleList()
+                else androidx.core.os.LocaleListCompat.forLanguageTags(languages[which - 1].first)
+                // La pantalla se vuelve a crear en el nuevo idioma
+                androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(locales)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     /** Si la app se cerró por un fallo la última vez, lo enseña para poder copiarlo y mandarlo. */
     private fun showLastCrash() {
         val text = CrashLog.take(this) ?: return
         MaterialAlertDialogBuilder(this)
-            .setTitle("La app se cerró por un fallo")
-            .setMessage("Copia esto y mándaselo a Dashcams España para arreglarlo:\n\n$text")
-            .setPositiveButton("Copiar") { _, _ ->
+            .setTitle(R.string.crash_title)
+            .setMessage(getString(R.string.crash_message) + "\n\n" + text)
+            .setPositiveButton(R.string.copy) { _, _ ->
                 val cm = getSystemService(android.content.ClipboardManager::class.java)
                 cm?.setPrimaryClip(android.content.ClipData.newPlainText("Fallo Dashcams España", text))
-                Toast.makeText(this, "Copiado", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.copied), Toast.LENGTH_SHORT).show()
             }
-            .setNegativeButton("Cerrar", null)
+            .setNegativeButton(R.string.close, null)
             .apply {
                 // Quien aún no lo tiene activado puede mandarlo ya (y los siguientes, solos)
                 if (!Reports.isOn(this@MainActivity)) {
-                    setNeutralButton("Enviar solo") { _, _ ->
+                    setNeutralButton(R.string.crash_send_auto) { _, _ ->
                         Reports.set(this@MainActivity, true)
                         settings?.let { refreshSettings(it) }
-                        Toast.makeText(this@MainActivity, "Gracias: los fallos se enviarán solos", Toast.LENGTH_LONG).show()
+                        Toast.makeText(this@MainActivity, getString(R.string.toast_reports_on), Toast.LENGTH_LONG).show()
                     }
                 }
             }
@@ -974,7 +1004,7 @@ class MainActivity : AppCompatActivity(),
 
     /** Pantalla de Android para dar el permiso "Mostrar sobre otras apps". */
     private fun openOverlaySettings() {
-        Toast.makeText(this, "Activa «Mostrar sobre otras apps» para Dashcams España", Toast.LENGTH_LONG).show()
+        Toast.makeText(this, getString(R.string.toast_overlay_permission), Toast.LENGTH_LONG).show()
         try {
             startActivity(
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
@@ -990,7 +1020,7 @@ class MainActivity : AppCompatActivity(),
     private fun openBatterySettings() {
         Toast.makeText(
             this,
-            "Busca «Dashcams España» y elige «Sin restricciones» o «No optimizar».",
+            getString(R.string.toast_battery_settings),
             Toast.LENGTH_LONG
         ).show()
         try {
@@ -1020,7 +1050,7 @@ class MainActivity : AppCompatActivity(),
                     settings?.let {
                         it.voiceProgress.isVisible = true
                         it.voiceProgress.setProgressCompat(p, true)
-                        it.voiceNote.text = "Descargando el reconocedor de voz (39 MB): $p %"
+                        it.voiceNote.text = getString(R.string.voice_note_progress, p)
                     }
                 },
                 onDone = { ok, error ->
@@ -1048,7 +1078,7 @@ class MainActivity : AppCompatActivity(),
         if (mode != DashcamController.CameraMode.BOTH) {
             Toast.makeText(
                 this,
-                if (mode == DashcamController.CameraMode.INSIDE) "Grabando el interior del coche" else "Grabando la carretera",
+                getString(if (mode == DashcamController.CameraMode.INSIDE) R.string.toast_recording_inside else R.string.toast_recording_road),
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -1108,18 +1138,16 @@ class MainActivity : AppCompatActivity(),
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.icon_change_title)
             .setMessage(
-                "El icono pasará a ser el de ${icon.name}. Puede tardar unos segundos en cambiar y, " +
-                    "en algunos móviles, la app se cierra un momento o hay que volver a poner el icono " +
-                    "en la pantalla de inicio."
+                getString(R.string.icon_change_text, icon.name)
             )
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.icon_change_ok) { _, _ ->
                 try {
                     AppIcons.apply(this, icon)
                     buildIconRow(s)
-                    Toast.makeText(this, "Icono cambiado: ${icon.name}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.toast_icon_changed, icon.name), Toast.LENGTH_SHORT).show()
                 } catch (e: Exception) {
-                    Toast.makeText(this, "No se pudo cambiar el icono", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.toast_icon_failed), Toast.LENGTH_SHORT).show()
                 }
             }
             .show()
@@ -1146,13 +1174,13 @@ class MainActivity : AppCompatActivity(),
             dashcam.stopLoop()
             Toast.makeText(
                 this,
-                String.format(spanish, "Móvil a %.0f °C: paro la grabación para protegerlo", batteryTemp),
+                getString(R.string.toast_heat_stop, String.format(spanish, "%.0f", batteryTemp)),
                 Toast.LENGTH_LONG
             ).show()
         } else if (pausedForHeat && batteryTemp in 0f..HEAT_RESUME_C) {
             pausedForHeat = false
             if (dashcam.isCameraReady && !userStopped && cameraLifecycle.isActive) dashcam.startLoop()
-            Toast.makeText(this, "Temperatura correcta, sigo grabando", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.toast_heat_resume), Toast.LENGTH_SHORT).show()
         }
         updateStatus()
     }
@@ -1171,25 +1199,24 @@ class MainActivity : AppCompatActivity(),
 
         // Kicker corto, como en los vídeos: 2-4 palabras
         binding.statusText.text = when {
-            pausedForHeat -> "Pausa por calor"
+            pausedForHeat -> getString(R.string.status_heat)
             recording -> {
                 val s = dashcam.segmentElapsedMs / 1000L
                 val extra = when {
-                    freeGb < LOW_SPACE_GB -> "poco espacio"
-                    savedCount == 1 -> "1 clip"
-                    else -> "$savedCount clips"
+                    freeGb < LOW_SPACE_GB -> getString(R.string.status_low_space)
+                    else -> resources.getQuantityString(R.plurals.status_clips, savedCount, savedCount)
                 }
                 val flags = buildString {
-                    if (dashcam.bothActive) append(" · 2 cámaras")
-                    else if (dashcam.useFrontCamera) append(" · interior")
-                    if (!dashcam.soundOn || !hasAudioPermission()) append(" · sin sonido")
-                    if (::voice.isInitialized && voice.isListening) append(" · voz")
+                    if (dashcam.bothActive) append(" · " + getString(R.string.status_flag_both))
+                    else if (dashcam.useFrontCamera) append(" · " + getString(R.string.status_flag_inside))
+                    if (!dashcam.soundOn || !hasAudioPermission()) append(" · " + getString(R.string.status_flag_no_sound))
+                    if (::voice.isInitialized && voice.isListening) append(" · " + getString(R.string.status_flag_voice))
                 }
                 String.format(spanish, "REC %02d:%02d · %s%s", s / 60, s % 60, extra, flags)
             }
-            !dashcam.isCameraReady && !hasCameraPermission() -> "Falta permiso de cámara"
+            !dashcam.isCameraReady && !hasCameraPermission() -> getString(R.string.status_no_camera)
             !dashcam.isCameraReady -> getString(R.string.status_starting)
-            else -> "Parado · $savedCount clips"
+            else -> getString(R.string.status_stopped) + " · " + resources.getQuantityString(R.plurals.status_clips, savedCount, savedCount)
         }
 
         if (batteryTemp > 0f) {
@@ -1212,7 +1239,7 @@ class MainActivity : AppCompatActivity(),
 
         binding.btnStartStop.setText(if (recording) R.string.stop else R.string.record)
         binding.darkText.text =
-            if (recording) "● Grabando · toca la pantalla para volver" else "Parado · toca la pantalla para volver"
+            getString(if (recording) R.string.dark_recording else R.string.dark_stopped)
     }
 
     /**
@@ -1235,23 +1262,22 @@ class MainActivity : AppCompatActivity(),
             }
             speed >= PARKED_KMH -> Unit // en medio: ni parado ni circulando
             stoppedSince == 0L -> stoppedSince = now
-            !parkAsked && now - stoppedSince >= PARK_MS -> askParked("Llevas ${PARK_MS / 60_000} minutos parado")
+            !parkAsked && now - stoppedSince >= PARK_MS -> askParked(getString(R.string.park_reason_stopped, (PARK_MS / 60_000).toInt()))
         }
     }
 
     private fun askParked(reason: String) {
         parkAsked = true
-        val title = "¿Quieres seguir grabando?"
-        val text = "$reason. Si ya has acabado, dale a Parar o cierra la app del todo. " +
-            "Si sigues conduciendo, no hace falta hacer nada."
+        val title = getString(R.string.park_title)
+        val text = getString(R.string.park_text, reason)
         if (visible) {
             if (binding.darkOverlay.isVisible) setDarkMode(false)
             parkDialog?.dismiss()
             parkDialog = MaterialAlertDialogBuilder(this)
                 .setTitle(title)
                 .setMessage(text)
-                .setPositiveButton("Parar grabación") { _, _ -> if (dashcam.isLoopRunning) toggleRecording() }
-                .setNegativeButton("Seguir grabando", null)
+                .setPositiveButton(R.string.park_stop) { _, _ -> if (dashcam.isLoopRunning) toggleRecording() }
+                .setNegativeButton(R.string.park_keep, null)
                 .setOnDismissListener { parkDialog = null }
                 .show()
             if (beepOn && beepId != 0) soundPool.play(beepId, 1f, 1f, 1, 0, 1f)

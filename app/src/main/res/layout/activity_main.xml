@@ -201,7 +201,7 @@
                 android:id="@+id/promoImage"
                 android:layout_width="440dp"
                 android:layout_height="231dp"
-                android:contentDescription="Promoción de Dashcams España"
+                android:contentDescription="@string/promo_description"
                 android:scaleType="centerCrop" />
 
             <TextView
@@ -227,7 +227,7 @@
                 android:layout_gravity="top|end"
                 android:layout_margin="8dp"
                 android:background="@drawable/bg_pill_dark"
-                android:contentDescription="Cerrar"
+                android:contentDescription="@string/close"
                 android:src="@android:drawable/ic_menu_close_clear_cancel" />
         </FrameLayout>
 
