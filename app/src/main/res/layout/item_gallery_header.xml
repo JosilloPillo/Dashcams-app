@@ -51,7 +51,21 @@
         android:layout_marginStart="24dp"
         android:layout_marginTop="6dp"
         android:layout_marginEnd="24dp"
-        android:gravity="center" />
+        android:gravity="center"
+        android:visibility="gone" />
+
+    <!-- Datos del bucle (cuánto ocupa, cuántos tramos): siempre a la vista -->
+    <TextView
+        android:id="@+id/info"
+        style="@style/Dashcams.Support"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="24dp"
+        android:gravity="center"
+        android:textSize="13sp"
+        android:visibility="gone" />
 
     <!-- Pestañas: eventos guardados / grabación normal que se va borrando -->
     <LinearLayout
@@ -74,6 +88,21 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
             android:text="@string/tab_loop" />
+
+        <!-- «?»: enseña u oculta la explicación de la pestaña -->
+        <TextView
+            android:id="@+id/btnHelp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="10dp"
+            android:background="@drawable/bg_pill_button"
+            android:contentDescription="@string/help"
+            android:fontFamily="@font/barlow_condensed_bold"
+            android:gravity="center"
+            android:text="?"
+            android:textColor="@android:color/white"
+            android:textSize="16sp" />
     </LinearLayout>
 
     <es.dashcams.app.LaneView

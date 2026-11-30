@@ -146,6 +146,8 @@ class ClipAdapter(
     private var loopLimit = 0L
 
     private var loopOldest: String? = null
+    /** La explicación de la cabecera solo se ve al pulsar «?». */
+    private var helpOpen = false
 
     fun submit(
         list: List<File>, showingLoop: Boolean, usedLoopBytes: Long = 0L, limitBytes: Long = 0L, oldest: String? = null,
@@ -190,8 +192,8 @@ class ClipAdapter(
             b.kickerText.setText(R.string.tab_loop)
             b.title.text = Brand.highlight(ctx.getString(R.string.tab_loop), ctx.getString(R.string.tab_loop_highlight))
             val gb = { bytes: Long -> String.format(java.util.Locale("es", "ES"), "%.1f", bytes / 1073741824.0) }
-            b.subtitle.text = ctx.getString(R.string.loop_subtitle) + "\n" +
-                ctx.getString(R.string.loop_usage, gb(loopBytes), gb(loopLimit)) +
+            b.subtitle.text = ctx.getString(R.string.loop_subtitle)
+            b.info.text = ctx.getString(R.string.loop_usage, gb(loopBytes), gb(loopLimit)) +
                 (loopOldest?.let { "\n" + it } ?: "")
             b.emptyText.setText(R.string.loop_empty)
         } else {
@@ -199,6 +201,16 @@ class ClipAdapter(
             b.title.text = Brand.highlight(ctx.getString(R.string.gallery_title), ctx.getString(R.string.gallery_title_highlight))
             b.subtitle.setText(R.string.gallery_subtitle)
             b.emptyText.setText(R.string.gallery_empty)
+        }
+        b.info.isVisible = loop
+        b.subtitle.isVisible = helpOpen
+        b.btnHelp.setBackgroundResource(if (helpOpen) R.drawable.bg_tab_selected else R.drawable.bg_pill_button)
+        b.btnHelp.setTextColor(
+            ContextCompat.getColor(ctx, if (helpOpen) R.color.azul_marino else android.R.color.white)
+        )
+        b.btnHelp.setOnClickListener {
+            helpOpen = !helpOpen
+            notifyItemChanged(0)
         }
         b.emptyText.isVisible = items.isEmpty()
         b.btnDeleteAll.isVisible = !loop && items.isNotEmpty()

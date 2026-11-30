@@ -13,6 +13,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
@@ -105,6 +106,10 @@ class PlayerActivity : AppCompatActivity() {
         })
         binding.speedGraph.setData(track, clipStart)
         binding.routeView.setData(track)
+
+        // Explicaciones plegadas detrás de un «?»
+        Help.attach(binding.helpSpeed, binding.speedHelp)
+        Help.attach(binding.helpRoute, binding.routeLegend)
 
         fitPlayer()
         bindTexts()
@@ -264,7 +269,9 @@ class PlayerActivity : AppCompatActivity() {
         binding.btnProtect.setBackgroundResource(if (isProt) R.drawable.bg_tile_on else R.drawable.bg_tile)
         binding.protectIcon.setImageResource(if (isProt) R.drawable.ic_lock else R.drawable.ic_lock_open)
         binding.protectLabel.setText(if (isProt) R.string.player_protected else R.string.player_protect)
-        binding.statusText.setText(if (isProt) R.string.player_protected_note else R.string.player_loop_note)
+        // Solo un aviso corto si el clip está en el bucle (se borrará solo); protegido no hace falta
+        binding.statusText.isVisible = !isProt
+        binding.statusText.setText(R.string.player_loop_short)
 
         val t = track
         binding.summaryText.text = if (t == null) {

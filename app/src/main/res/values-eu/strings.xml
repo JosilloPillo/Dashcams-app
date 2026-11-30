@@ -217,7 +217,7 @@
     <string name="send_failed_title">Ez da bidali</string>
     <string name="send_retry">Berriro saiatu</string>
     <string name="overlay_gps_searching">GPS: seinalea bilatzen…</string>
-    <string name="loop_usage">%1$s GB hartzen ditu %2$s GB-etatik: mugara iristean zaharrenak ezabatzen dira.</string>
+    <string name="loop_usage">%1$s GB / %2$s GB</string>
     <string name="cam_inside">Barrualdea</string>
     <string name="cam_both">Errepidea + barrualdea</string>
     <string name="cam_road">Errepidea</string>
@@ -372,4 +372,7 @@
     <string name="player_route_legend">Autoak klipean egindako bidearen marrazkia, GPSaren arabera (azpian maparik gabe). Berdea: hasiera · zuria: amaiera · gorria: kolpea · puntu hori handia ikusten ari zaren unea da. Mapan ikusteko, sakatu «Mapa».</string>
     <string name="player_distance_km">Ibilbidea: %s km</string>
     <string name="player_distance_m">Ibilbidea: %d m</string>
+    <string name="help">Laguntza</string>
+    <string name="player_speed_help">Ukitu edo arrastatu grafikoan bideoaren une horretara joateko. Lerro gorriak antzemandako kolpeak dira.</string>
+    <string name="player_loop_short">Begiztan: bere kabuz ezabatuko da. Babestu gordetzeko.</string>
 </resources>

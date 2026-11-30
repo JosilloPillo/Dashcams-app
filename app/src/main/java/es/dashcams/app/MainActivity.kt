@@ -891,6 +891,19 @@ class MainActivity : AppCompatActivity(),
             voice.isListening -> getString(R.string.voice_note_listening, voice.phrase.label)
             else -> getString(R.string.voice_note_idle)
         }
+
+        // Avisos que se ven aunque la ayuda («?») esté plegada
+        Help.setAlert(s.soundNote, dashcam.soundOn && !micOk)
+        Help.setAlert(s.overlayNote, dashcam.isCameraReady && !dashcam.overlayActive)
+        Help.setAlert(s.locationNote, wantsLocation() && !location.hasPermission())
+        Help.setAlert(s.backgroundNote, keepInBackground && (!unrestricted || RecordingService.lastError != null))
+        Help.setAlert(s.bubbleNote, keepInBackground && bubbleOn && !FloatingButton.canShow(this))
+        Help.setAlert(s.bothNote, dashcam.cameraMode == DashcamController.CameraMode.BOTH && !dashcam.bothActive)
+        Help.setAlert(s.impactNote, !impact.isAvailable)
+        Help.setAlert(
+            s.voiceNote,
+            voiceOn && (voice.isDownloading || !micOk || voice.failed || !voice.isModelReady)
+        )
     }
 
     private fun askLocationIfNeeded() {

@@ -217,7 +217,7 @@
     <string name="send_failed_title">No s\'ha enviat</string>
     <string name="send_retry">Tornar-ho a provar</string>
     <string name="overlay_gps_searching">GPS: buscant senyal…</string>
-    <string name="loop_usage">Ocupa %1$s GB de %2$s GB: en arribar al límit s\'esborren els més antics.</string>
+    <string name="loop_usage">Ocupa %1$s GB de %2$s GB</string>
     <string name="cam_inside">Interior</string>
     <string name="cam_both">Carretera + interior</string>
     <string name="cam_road">Carretera</string>
@@ -372,4 +372,7 @@
     <string name="player_route_legend">Dibuix del camí que va fer el cotxe durant el clip, segons el GPS (sense mapa a sota). Verd: inici · blanc: final · vermell: cop · el punt groc gran és el moment que estàs veient. Per veure-ho sobre el mapa, prem «Mapa».</string>
     <string name="player_distance_km">Recorregut: %s km</string>
     <string name="player_distance_m">Recorregut: %d m</string>
+    <string name="help">Ajuda</string>
+    <string name="player_speed_help">Toca o arrossega a la gràfica per anar a aquest moment del vídeo. Les línies vermelles són cops detectats.</string>
+    <string name="player_loop_short">Al bucle: s\'esborrarà sol. Protegeix-lo per conservar-lo.</string>
 </resources>

@@ -41,6 +41,8 @@ class SettingsActivity : AppCompatActivity() {
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         )
         content = s
+        // Las explicaciones, plegadas detrás de un «?» junto a cada título
+        (s.root.getChildAt(0) as? android.widget.LinearLayout)?.let { Help.setup(it) }
         main.bindSettings(this, s)
     }
 

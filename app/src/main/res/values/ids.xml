@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ayuda plegable (Help.kt) -->
+    <item name="help_group" type="id" />
+    <item name="help_alert" type="id" />
+</resources>

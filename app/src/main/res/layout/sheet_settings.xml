@@ -24,6 +24,7 @@
         <!-- ===== Grabación ===== -->
         <TextView
             style="@style/Dashcams.SettingsSection"
+            android:tag="section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_recording" />
@@ -38,6 +39,7 @@
         <TextView
             android:id="@+id/soundNote"
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
@@ -57,6 +59,7 @@
 
         <TextView
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/settings_fit_note" />
@@ -70,6 +73,7 @@
 
         <TextView
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/settings_auto_dark_note" />
@@ -86,12 +90,14 @@
         <TextView
             android:id="@+id/limitNote"
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
         <!-- ===== Datos dentro del vídeo ===== -->
         <TextView
             style="@style/Dashcams.SettingsSection"
+            android:tag="section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_overlay" />
@@ -99,6 +105,7 @@
         <TextView
             android:id="@+id/overlayNote"
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
@@ -126,12 +133,14 @@
         <TextView
             android:id="@+id/locationNote"
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
         <!-- ===== Segundo plano ===== -->
         <TextView
             style="@style/Dashcams.SettingsSection"
+            android:tag="section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_background" />
@@ -146,6 +155,7 @@
         <TextView
             android:id="@+id/backgroundNote"
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
@@ -170,12 +180,14 @@
         <TextView
             android:id="@+id/bubbleNote"
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
         <!-- ===== Cámara ===== -->
         <TextView
             style="@style/Dashcams.SettingsSection"
+            android:tag="section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_camera" />
@@ -216,12 +228,14 @@
         <TextView
             android:id="@+id/bothNote"
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
         <!-- ===== Golpes ===== -->
         <TextView
             style="@style/Dashcams.SettingsSection"
+            android:tag="section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_impact" />
@@ -300,12 +314,14 @@
         <TextView
             android:id="@+id/impactNote"
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
         <!-- ===== Voz ===== -->
         <TextView
             style="@style/Dashcams.SettingsSection"
+            android:tag="section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_voice" />
@@ -319,6 +335,7 @@
 
         <TextView
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
@@ -368,12 +385,14 @@
         <TextView
             android:id="@+id/voiceNote"
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 
         <!-- ===== Icono de la app ===== -->
         <TextView
             style="@style/Dashcams.SettingsSection"
+            android:tag="section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/settings_icon" />
@@ -381,6 +400,7 @@
         <TextView
             android:id="@+id/iconNote"
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/settings_icon_note" />
@@ -401,6 +421,7 @@
         <!-- ===== Dashcams España ===== -->
         <TextView
             style="@style/Dashcams.SettingsSection"
+            android:tag="section"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/app_name" />
@@ -416,6 +437,7 @@
 
         <TextView
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/language_note" />
@@ -429,6 +451,7 @@
 
         <TextView
             style="@style/Dashcams.SettingsNote"
+            android:tag="help"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/reports_note" />

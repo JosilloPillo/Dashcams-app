@@ -218,7 +218,7 @@
     <string name="send_failed_title">No se ha enviado</string>
     <string name="send_retry">Volver a intentarlo</string>
     <string name="overlay_gps_searching">GPS: buscando señal…</string>
-    <string name="loop_usage">Ocupa %1$s GB de %2$s GB: al llegar al límite se borran los más viejos.</string>
+    <string name="loop_usage">Ocupa %1$s GB de %2$s GB</string>
     <string name="cam_inside">Interior</string>
     <string name="cam_both">Carretera + interior</string>
     <string name="cam_road">Carretera</string>
@@ -373,4 +373,7 @@
     <string name="player_route_legend">Dibujo del camino que hizo el coche durante el clip, según el GPS (sin mapa debajo). Verde: inicio · blanco: final · rojo: golpe · el punto amarillo grande es el momento que estás viendo. Para verlo sobre el mapa, pulsa «Mapa».</string>
     <string name="player_distance_km">Recorrido: %s km</string>
     <string name="player_distance_m">Recorrido: %d m</string>
+    <string name="help">Ayuda</string>
+    <string name="player_speed_help">Toca o arrastra en la gráfica para ir a ese momento del vídeo. Las líneas rojas son golpes detectados.</string>
+    <string name="player_loop_short">En el bucle: se borrará solo. Protégelo para conservarlo.</string>
 </resources>
