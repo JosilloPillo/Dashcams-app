@@ -261,6 +261,8 @@ class MainActivity : AppCompatActivity(),
         speaker.enabled = prefs.getBoolean(KEY_SPEAK, false)
         doubleTapOn = prefs.getBoolean(KEY_DOUBLE_TAP, true)
         guardOn = prefs.getBoolean(KEY_GUARD, false)
+        // Sin «empezar al abrir», es como si se hubiera parado a mano: se graba al pulsar el botón
+        if (!prefs.getBoolean(KEY_AUTOSTART, true)) userStopped = true
 
         dashcam.soundOn = prefs.getBoolean(KEY_SOUND, true) // sonido activado por defecto
         dashcam.setInitialCamera(savedCameraMode())
@@ -831,13 +833,16 @@ class MainActivity : AppCompatActivity(),
             syncBackgroundService()
             refreshSettings(s)
         }
-        s.btnBattery.setOnClickListener { openBatterySettings() }
-        s.btnLimit.setOnClickListener { chooseLoopLimit(s) }
+        s.rowBattery.setOnClickListener { openBatterySettings() }
+        s.rowLimit.setOnClickListener { chooseLoopLimit(s) }
+        s.switchAutoStart.setOnCheckedChangeListener { _, on ->
+            prefs.edit().putBoolean(KEY_AUTOSTART, on).apply()
+        }
         s.switchReports.setOnCheckedChangeListener { _, on ->
             if (on != Reports.isOn(this)) Reports.set(this, on)
         }
         // Oculto: mantener pulsado manda un informe de prueba (para comprobar que llegan)
-        s.btnPrivacy.setOnLongClickListener {
+        s.rowPrivacy.setOnLongClickListener {
             if (Reports.isOn(this)) {
                 Reports.problem("Prueba", "informe de prueba enviado desde Ajustes")
                 Reports.flush()
@@ -847,14 +852,19 @@ class MainActivity : AppCompatActivity(),
             }
             true
         }
-        s.btnPrivacy.setOnClickListener {
+        s.rowPrivacy.setOnClickListener {
             try {
                 ui().startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Reports.PRIVACY_URL)))
             } catch (ignored: Exception) {
             }
         }
-        s.btnLanguage.setOnClickListener { chooseLanguage(s) }
-        s.btnWelcome.setOnClickListener {
+        s.rowLanguage.setOnClickListener { chooseLanguage(s) }
+        s.rowWeb.setOnClickListener { openUrl("https://dashcams.es") }
+        s.rowContact.setOnClickListener { contact() }
+        s.rowRate.setOnClickListener { rateApp() }
+        s.rowShare.setOnClickListener { shareApp() }
+        s.versionValue.text = BuildConfig.VERSION_NAME
+        s.rowWelcome.setOnClickListener {
             inAppScreen = true // es una pantalla de la propia app: ni parar ni sacar el botón flotante
             ui().startActivity(Intent(this, WelcomeActivity::class.java))
         }
@@ -868,27 +878,30 @@ class MainActivity : AppCompatActivity(),
             if (bubbleOn && !FloatingButton.canShow(this)) openOverlaySettings()
         }
 
-        s.cameraGroup.setOnCheckedChangeListener { _, checkedId ->
-            val mode = when (checkedId) {
-                R.id.radioInside -> DashcamController.CameraMode.INSIDE
-                R.id.radioBoth -> DashcamController.CameraMode.BOTH
-                else -> DashcamController.CameraMode.ROAD
-            }
-            if (mode == dashcam.cameraMode) return@setOnCheckedChangeListener
-            val filmsInside = mode != DashcamController.CameraMode.ROAD
-            if (filmsInside && !prefs.getBoolean(KEY_INSIDE_WARNED, false)) {
-                MaterialAlertDialogBuilder(ui())
-                    .setTitle(R.string.inside_title)
-                    .setMessage(R.string.inside_text)
-                    .setNegativeButton(R.string.cancel) { _, _ -> checkCameraRadio(s) }
-                    .setPositiveButton(R.string.inside_ok) { _, _ ->
-                        prefs.edit().putBoolean(KEY_INSIDE_WARNED, true).apply()
-                        switchCamera(mode)
-                    }
-                    .setOnCancelListener { checkCameraRadio(s) }
-                    .show()
-            } else {
-                switchCamera(mode)
+        for ((view, mode) in listOf(
+            s.camRoad to DashcamController.CameraMode.ROAD,
+            s.camInside to DashcamController.CameraMode.INSIDE,
+            s.camBoth to DashcamController.CameraMode.BOTH,
+        )) {
+            view.setOnClickListener {
+                if (mode == dashcam.cameraMode || !view.isEnabled) return@setOnClickListener
+                Brand.bump(view)
+                val filmsInside = mode != DashcamController.CameraMode.ROAD
+                if (filmsInside && !prefs.getBoolean(KEY_INSIDE_WARNED, false)) {
+                    MaterialAlertDialogBuilder(ui())
+                        .setTitle(R.string.inside_title)
+                        .setMessage(R.string.inside_text)
+                        .setNegativeButton(R.string.cancel, null)
+                        .setPositiveButton(R.string.inside_ok) { _, _ ->
+                            prefs.edit().putBoolean(KEY_INSIDE_WARNED, true).apply()
+                            switchCamera(mode)
+                            refreshSettings(s)
+                        }
+                        .show()
+                } else {
+                    switchCamera(mode)
+                    refreshSettings(s)
+                }
             }
         }
         val segments = listOf(
@@ -957,7 +970,8 @@ class MainActivity : AppCompatActivity(),
         s.switchFit.isChecked = fitPreview
         s.switchAutoDark.isChecked = autoDarkOn
         s.switchReports.isChecked = Reports.isOn(this)
-        s.btnLanguage.text = getString(R.string.language_button, currentLanguageName())
+        s.languageValue.text = currentLanguageName()
+        s.switchAutoStart.isChecked = prefs.getBoolean(KEY_AUTOSTART, true)
 
         // Datos en el vídeo
         s.switchSpeed.isChecked = Telemetry.showSpeed
@@ -990,7 +1004,7 @@ class MainActivity : AppCompatActivity(),
         val store = ClipStorage(this)
         val gbText = { b: Long -> String.format(java.util.Locale("es", "ES"), "%.1f", b / ClipStorage.GB.toDouble()) }
         val limitGb = store.loopLimitGb()
-        s.btnLimit.text = getString(R.string.limit_button, limitGb)
+        s.limitValue.text = getString(R.string.limit_value, limitGb)
         s.limitNote.text = getString(
             R.string.limit_note, gbText(store.loopUsedBytes()), gbText(store.freeBytes()), limitGb * 7
         )
@@ -1002,11 +1016,18 @@ class MainActivity : AppCompatActivity(),
             !FloatingButton.canShow(this) -> getString(R.string.bubble_note_no_permission)
             else -> getString(R.string.bubble_note_on)
         }
-        s.btnBattery.isVisible = !unrestricted
+        s.rowBattery.isVisible = !unrestricted
 
-        s.radioBoth.isEnabled = dashcam.supportsBothCameras || dashcam.cameraMode == DashcamController.CameraMode.BOTH
-        s.radioBoth.alpha = if (s.radioBoth.isEnabled) 1f else 0.4f
-        checkCameraRadio(s)
+        val bothPossible = dashcam.supportsBothCameras || dashcam.cameraMode == DashcamController.CameraMode.BOTH
+        s.camBoth.isEnabled = bothPossible
+        s.camBoth.alpha = if (bothPossible) 1f else 0.4f
+        paintSegments(
+            listOf(
+                s.camRoad to (dashcam.cameraMode == DashcamController.CameraMode.ROAD),
+                s.camInside to (dashcam.cameraMode == DashcamController.CameraMode.INSIDE),
+                s.camBoth to (dashcam.cameraMode == DashcamController.CameraMode.BOTH),
+            )
+        )
         s.bothNote.text = when {
             dashcam.bothActive ->
                 getString(R.string.both_note_active)
@@ -1452,12 +1473,48 @@ class MainActivity : AppCompatActivity(),
             .show()
     }
 
-    private fun checkCameraRadio(s: SheetSettingsBinding) {
-        when (dashcam.cameraMode) {
-            DashcamController.CameraMode.ROAD -> s.radioRoad.isChecked = true
-            DashcamController.CameraMode.INSIDE -> s.radioInside.isChecked = true
-            DashcamController.CameraMode.BOTH -> s.radioBoth.isChecked = true
+    /** Selector por tramos: el elegido en pastilla blanca con texto azul marino; los demás, transparentes. */
+    private fun paintSegments(items: List<Pair<TextView, Boolean>>) {
+        val navy = ContextCompat.getColor(this, R.color.azul_marino)
+        for ((view, chosen) in items) {
+            view.setBackgroundResource(if (chosen) R.drawable.bg_tab_selected else R.drawable.bg_row)
+            view.setTextColor(if (chosen) navy else Color.WHITE)
+            view.isSelected = chosen
         }
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            ui().startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (ignored: Exception) {
+        }
+    }
+
+    /** Correo a Dashcams España con la versión de la app y el móvil ya puestos (ayuda a resolver dudas). */
+    private fun contact() {
+        val body = "\n\n—\nApp ${BuildConfig.VERSION_NAME} · ${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}"
+        val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:info@dashcams.es"))
+            .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.contact_subject))
+            .putExtra(Intent.EXTRA_TEXT, body)
+        try {
+            ui().startActivity(intent)
+        } catch (e: Exception) {
+            Toast.makeText(this, R.string.contact_no_mail, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun rateApp() {
+        try {
+            ui().startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$packageName")))
+        } catch (e: Exception) {
+            openUrl("https://play.google.com/store/apps/details?id=$packageName")
+        }
+    }
+
+    private fun shareApp() {
+        val text = getString(R.string.share_app_text, "https://play.google.com/store/apps/details?id=$packageName")
+        val intent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        ui().startActivity(Intent.createChooser(intent, getString(R.string.row_share)))
     }
 
     private fun applyPreviewScale() {
@@ -1687,6 +1744,7 @@ class MainActivity : AppCompatActivity(),
         private const val KEY_VOICE = "voz"
         private const val KEY_PHRASE = "frase_voz"
         private const val KEY_IMPACT = "golpe_sensibilidad"
+        private const val KEY_AUTOSTART = "empezar_al_abrir"
         private const val KEY_DOUBLE_TAP = "doble_toque"
         private const val KEY_GUARD = "proteccion_toques"
         private const val KEY_SPEAK = "avisos_hablados"

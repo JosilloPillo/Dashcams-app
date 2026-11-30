@@ -15,7 +15,8 @@ import androidx.core.view.isVisible
  * al pulsarlo. Los avisos que importan (falta un permiso, algo ha fallado…) se ven siempre:
  * se marcan con [setAlert].
  *
- * En un layout: el título lleva android:tag="section" y cada explicación android:tag="help".
+ * En un layout: el título lleva android:tag="section" y cada explicación android:tag="help"
+ * (puede ir dentro de una tarjeta que siga al título).
  */
 object Help {
 
@@ -57,14 +58,21 @@ object Help {
                     })
                     group = g
                 }
-                TAG_HELP -> group?.let { g ->
-                    g.notes += v
-                    v.setTag(R.id.help_group, g)
-                    update(v)
-                }
+                else -> group?.let { g -> collect(v, g) }
             }
             i++
         }
+    }
+
+    /** Las explicaciones pueden estar dentro de una tarjeta: se buscan en todo lo que cuelga de [v]. */
+    private fun collect(v: View, g: Group) {
+        if (v.tag == TAG_HELP) {
+            g.notes += v
+            v.setTag(R.id.help_group, g)
+            update(v)
+            return
+        }
+        if (v is ViewGroup) for (k in 0 until v.childCount) collect(v.getChildAt(k), g)
     }
 
     /** Une un botón «?» ya puesto en un layout con sus explicaciones (pantallas sin [setup]). */

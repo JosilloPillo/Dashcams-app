@@ -395,4 +395,23 @@
     <string name="say_park">Grabatzen jarraitzen duzu?</string>
     <string name="rec_pill_on">Grabatzen</string>
     <string name="rec_pill_off">Geldituta</string>
+    <string name="cam_seg_road">Errepidea</string>
+    <string name="cam_seg_inside">Barrua</string>
+    <string name="cam_seg_both">Biak</string>
+    <string name="settings_autostart">Aplikazioa irekitzean grabatzen hasi</string>
+    <string name="row_limit">Begiztarako lekua</string>
+    <string name="limit_value">%d GB</string>
+    <string name="settings_saving">Klipak gorde</string>
+    <string name="settings_personal">Pertsonalizazioa</string>
+    <string name="row_language">Hizkuntza</string>
+    <string name="settings_privacy">Pribatutasuna</string>
+    <string name="settings_about">Honi buruz</string>
+    <string name="row_web">dashcams.es webgunea</string>
+    <string name="row_contact">Harremanetan jarri</string>
+    <string name="row_rate">Baloratu Google Play-n</string>
+    <string name="row_share">Partekatu aplikazioa</string>
+    <string name="row_version">Bertsioa</string>
+    <string name="contact_subject">Dashcams España aplikazioa</string>
+    <string name="contact_no_mail">Ez dago posta-aplikaziorik. Idatzi iezaguzu info@dashcams.es helbidera</string>
+    <string name="share_app_text">Bihurtu zure mugikor zaharra dashcam Dashcams Españaren doako aplikazioarekin: %s</string>
 </resources>

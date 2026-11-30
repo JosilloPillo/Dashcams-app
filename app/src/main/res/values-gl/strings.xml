@@ -395,4 +395,23 @@
     <string name="say_park">Segues gravando?</string>
     <string name="rec_pill_on">Gravando</string>
     <string name="rec_pill_off">Parado</string>
+    <string name="cam_seg_road">Estrada</string>
+    <string name="cam_seg_inside">Interior</string>
+    <string name="cam_seg_both">As dúas</string>
+    <string name="settings_autostart">Comezar a gravar ao abrir a app</string>
+    <string name="row_limit">Espazo para o bucle</string>
+    <string name="limit_value">%d GB</string>
+    <string name="settings_saving">Gardar clips</string>
+    <string name="settings_personal">Personalización</string>
+    <string name="row_language">Idioma</string>
+    <string name="settings_privacy">Privacidade</string>
+    <string name="settings_about">Acerca de</string>
+    <string name="row_web">Web dashcams.es</string>
+    <string name="row_contact">Contactar</string>
+    <string name="row_rate">Valorar en Google Play</string>
+    <string name="row_share">Compartir a app</string>
+    <string name="row_version">Versión</string>
+    <string name="contact_subject">App Dashcams España</string>
+    <string name="contact_no_mail">Non hai ningunha app de correo. Escríbenos a info@dashcams.es</string>
+    <string name="share_app_text">Converte o teu móbil vello nunha dashcam coa app gratuíta de Dashcams España: %s</string>
 </resources>
