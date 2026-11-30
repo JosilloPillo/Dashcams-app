@@ -81,6 +81,8 @@ object FloatingButton {
             x = prefs.getInt(KEY_X, (16 * dp).toInt())
             y = prefs.getInt(KEY_Y, (160 * dp).toInt())
         }
+        // La posición guardada puede ser de otra orientación o de otra pantalla: siempre dentro
+        clamp(app, wm, params, size)
 
         val slop = ViewConfiguration.get(app).scaledTouchSlop
         var downX = 0f
@@ -118,6 +120,7 @@ object FloatingButton {
                     if (dragging) {
                         params.x = startX + dx.toInt()
                         params.y = startY + dy.toInt()
+                        clamp(app, wm, params, size)
                         try {
                             wm.updateViewLayout(v, params)
                         } catch (ignored: Exception) {
@@ -160,6 +163,31 @@ object FloatingButton {
         } catch (e: Exception) {
             view = null
         }
+        // Al girar la pantalla (p. ej. el navegador en vertical) se vuelve a meter dentro
+        root.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            val before = params.x to params.y
+            clamp(app, wm, params, size)
+            if (before != (params.x to params.y)) {
+                try {
+                    wm.updateViewLayout(v, params)
+                } catch (ignored: Exception) {
+                }
+            }
+        }
+    }
+
+    /** Mantiene el botón entero dentro de la pantalla. */
+    private fun clamp(context: Context, wm: WindowManager, params: WindowManager.LayoutParams, size: Int) {
+        val (w, h) = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val b = wm.currentWindowMetrics.bounds
+            b.width() to b.height()
+        } else {
+            val dm = context.resources.displayMetrics
+            dm.widthPixels to dm.heightPixels
+        }
+        if (w <= size || h <= size) return
+        params.x = params.x.coerceIn(0, w - size)
+        params.y = params.y.coerceIn(0, h - size)
     }
 
     fun hide(context: Context) {

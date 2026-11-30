@@ -27,6 +27,9 @@ object Help {
         var open = false
     }
 
+    /** Botones «?» creados por [setup] y su grupo (para quitar los que no tienen nada que explicar). */
+    private val groups = java.util.WeakHashMap<TextView, Group>()
+
     /** Recorre una columna: pone un «?» a cada título y esconde las explicaciones que le siguen. */
     fun setup(column: LinearLayout) {
         val ctx = column.context
@@ -48,6 +51,7 @@ object Help {
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
                     ))
                     val g = Group(button(ctx))
+                    groups[g.button] = g
                     row.addView(g.button, buttonParams(ctx))
                     g.button.setOnClickListener { toggle(g) }
                     column.addView(row, i, LinearLayout.LayoutParams(
@@ -62,6 +66,16 @@ object Help {
             }
             i++
         }
+        // Un «?» sin nada que explicar no hace nada: fuera
+        hideEmpty(column)
+    }
+
+    private fun hideEmpty(view: View) {
+        if (view is TextView && view.text == "?" && view.getTag(R.id.help_group) == null) {
+            val g = groups[view]
+            if (g != null && g.notes.isEmpty()) view.visibility = View.GONE
+        }
+        if (view is ViewGroup) for (k in 0 until view.childCount) hideEmpty(view.getChildAt(k))
     }
 
     /** Las explicaciones pueden estar dentro de una tarjeta: se buscan en todo lo que cuelga de [v]. */

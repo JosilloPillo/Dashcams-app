@@ -250,6 +250,14 @@ class MainActivity : AppCompatActivity(),
         CrashLog.install(this)
         Reports.init(this)
         instance = this
+        // El botón flotante sale al dejar la app desde cualquier pantalla (no solo desde esta)
+        AppVisibility.install(application)
+        AppVisibility.listener = { shown ->
+            if (shown) FloatingButton.hide(this)
+            else if (bubbleOn && keepInBackground && sessionActive() && RecordingService.isForeground) {
+                FloatingButton.show(this)
+            }
+        }
         Telemetry.searchingText = getString(R.string.overlay_gps_searching)
         Telemetry.impactLabel = getString(R.string.overlay_impact)
         CrashLog.beforeCrash = { if (::dashcam.isInitialized) dashcam.stopLoop() }
@@ -416,7 +424,10 @@ class MainActivity : AppCompatActivity(),
         } catch (e: Exception) {
         }
         if (RecordingService.controls === this) RecordingService.controls = null
-        if (instance === this) instance = null
+        if (instance === this) {
+            instance = null
+            AppVisibility.listener = null
+        }
         FloatingButton.hide(this)
         dashcam.release()
         voice.release()
