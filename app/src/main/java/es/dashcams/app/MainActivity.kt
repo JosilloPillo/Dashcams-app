@@ -229,39 +229,6 @@ class MainActivity : AppCompatActivity(),
         }
     }
 
-    /** Fuerza G en pantalla (debajo de la marca), cuando está activada; en el vídeo va aparte. */
-    private val gTick = object : Runnable {
-        override fun run() {
-            updateGForce()
-            if (binding.gForceText.isVisible) ui.postDelayed(this, 150L)
-        }
-    }
-
-    private fun updateGForce() {
-        if (!::dashcam.isInitialized) return
-        val show = Telemetry.showGForce && dashcam.isLoopRunning
-        val wasShown = binding.gForceText.isVisible
-        binding.gForceText.isVisible = show
-        if (!show) return
-        val impact = System.currentTimeMillis() - Telemetry.impactAt < 4_000L
-        val g = if (impact) Telemetry.impactG else Telemetry.gForce
-        val value = String.format(Locale.getDefault(), "%.1f G", g)
-        binding.gForceText.text = if (impact) Telemetry.impactLabel + "  " + value else value
-        binding.gForceText.setTextColor(
-            ContextCompat.getColor(
-                this,
-                when {
-                    impact || g >= 1f -> R.color.rojo_rec
-                    g >= 0.5f -> R.color.amarillo
-                    else -> android.R.color.white
-                }
-            )
-        )
-        if (!wasShown) {
-            ui.removeCallbacks(gTick)
-            ui.postDelayed(gTick, 150L)
-        }
-    }
 
     private val hideSavedChip = Runnable {
         binding.savedChip.animate()
@@ -867,7 +834,6 @@ class MainActivity : AppCompatActivity(),
             if (on == Telemetry.showGForce) return@setOnCheckedChangeListener
             Telemetry.showGForce = on
             prefs.edit().putBoolean(KEY_OVERLAY_G, on).apply()
-            updateGForce()
             syncImpact()
             refreshSettings(s)
         }
@@ -961,7 +927,7 @@ class MainActivity : AppCompatActivity(),
                 if (!impact.isAvailable || level == impact.level) return@setOnClickListener
                 impact.level = level
                 prefs.edit().putString(KEY_IMPACT, level.name).apply()
-                syncImpact()
+            syncImpact()
                 refreshSettings(s)
                 Brand.bump(view)
             }
@@ -1723,7 +1689,6 @@ class MainActivity : AppCompatActivity(),
             ui.removeCallbacks(blink)
             binding.recDot.visibility = View.INVISIBLE
         }
-        updateGForce()
 
         val savedCount = storage.savedClips().size
         val freeGb = storage.freeBytes() / (1024f * 1024f * 1024f)
