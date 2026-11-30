@@ -434,4 +434,17 @@
     <string name="voice_test_ok">✓ Reconeguda: «%1$s». Així es desarà el clip.</string>
     <string name="voice_test_wrong">He entès «%1$s». Prova a dir-la més clara o tria una altra frase.</string>
     <string name="voice_test_no_model">Activa primer «Desar el clip amb la veu» per descarregar la veu.</string>
+    <string name="share_other_this">Compartir aquest vídeo amb una altra app</string>
+    <string name="share_other_joined">Compartir tot el succés en un vídeo (%1$d parts)</string>
+    <string name="share_joining">S\'està unint el succés…</string>
+    <string name="share_joining_text">S\'ajunten els minuts en un sol vídeo, sense perdre qualitat. Triga uns segons.</string>
+    <string name="share_join_failed">No s\'han pogut unir els vídeos. Prova de compartir-los per separat.</string>
+    <string name="send_neighbor_before">minut anterior</string>
+    <string name="send_neighbor_after">minut següent</string>
+    <string name="rename">Canviar el nom</string>
+    <string name="rename_title">Nom de l\'esdeveniment</string>
+    <string name="rename_text">Només es veu a l\'app: el fitxer de vídeo conserva el nom original.</string>
+    <string name="rename_hint">Per exemple: Avançament a l\'A-2</string>
+    <string name="rename_save">Desa</string>
+    <string name="rename_clear">Treure el nom</string>
 </resources>

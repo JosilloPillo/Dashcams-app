@@ -63,7 +63,10 @@ class SendClipActivity : AppCompatActivity() {
             finish()
             return
         }
-        binding.eventText.text = getString(R.string.send_event, ClipNames.title(eventFiles.first()))
+        val store = ClipStorage(this)
+        val customName = store.nameOf(eventFiles.first())
+        binding.eventText.text = customName?.let { "«$it» · " + ClipNames.title(eventFiles.first()) }
+            ?: getString(R.string.send_event, ClipNames.title(eventFiles.first()))
 
         val navy = ContextCompat.getColor(this, R.color.azul_marino)
         for (file in eventFiles) {
@@ -78,11 +81,29 @@ class SendClipActivity : AppCompatActivity() {
             binding.partsBox.addView(check)
             parts += check to file
         }
+        // Si el suceso quedó partido, los minutos de al lado se pueden añadir (sin marcar de serie)
+        val groupStart = eventFiles.minOf { ClipNames.timeOf(it) }
+        for (file in store.neighbors(eventFiles, DashcamController.activeFiles)) {
+            val side = if (ClipNames.timeOf(file) < groupStart) R.string.send_neighbor_before else R.string.send_neighbor_after
+            val check = CheckBox(this).apply {
+                text = ClipNames.subtitle(this@SendClipActivity, file) + " · " + getString(side)
+                isChecked = false
+                setTextColor(navy)
+                buttonTintList = ColorStateList.valueOf(navy)
+                typeface = ResourcesCompat.getFont(this@SendClipActivity, R.font.public_sans_regular)
+                setOnCheckedChangeListener { _, _ -> updateSize() }
+            }
+            binding.partsBox.addView(check)
+            parts += check to file
+        }
+        // Las partes se envían en orden de tiempo
+        parts.sortBy { ClipNames.timeOf(it.second) }
         updateSize()
 
         // Lo que se rellena siempre igual se recuerda en el móvil (no se manda a ningún sitio hasta enviar).
         binding.inputCorreo.setText(prefs.getString(KEY_CORREO, ""))
         binding.inputAparecer.setText(prefs.getString(KEY_APARECER, ""))
+        if (customName != null && value(binding.inputDescripcion).isEmpty()) binding.inputDescripcion.setText(customName)
 
         binding.btnCondiciones.setOnClickListener { openWeb("https://dashcams.es/condiciones-clips") }
         binding.btnPrivacidad.setOnClickListener { openWeb("https://dashcams.es/privacidad") }

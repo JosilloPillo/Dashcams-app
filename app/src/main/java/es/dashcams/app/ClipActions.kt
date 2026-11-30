@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
+import kotlin.concurrent.thread
 
 /** Acciones sobre un clip que se usan desde la lista de Clips y desde el reproductor. */
 object ClipActions {
@@ -24,21 +25,60 @@ object ClipActions {
     fun uriFor(context: Context, file: File): Uri =
         FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
 
-    /** Compartir: a la web de Dashcams España directamente o con cualquier otra app. */
+    /**
+     * Compartir: a la web de Dashcams España (con todas las partes del suceso), con otra app solo
+     * este vídeo o, si el suceso quedó partido en varios minutos, todo unido en un solo vídeo.
+     */
     fun share(activity: Activity, file: File) {
+        val storage = ClipStorage(activity)
+        val sameCamera = ClipNames.eventParts(file, storage.savedClips())
+            .filter { ClipNames.cameraBadge(it) == ClipNames.cameraBadge(file) && it.exists() }
+        val options = mutableListOf(
+            activity.getString(R.string.share_web),
+            activity.getString(R.string.share_other_this),
+        )
+        if (sameCamera.size > 1) options += activity.getString(R.string.share_other_joined, sameCamera.size)
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.share_title)
-            .setItems(arrayOf(activity.getString(R.string.share_web), activity.getString(R.string.share_other))) { _, which ->
-                if (which == 0) {
-                    activity.startActivity(
+            .setItems(options.toTypedArray()) { _, which ->
+                when (which) {
+                    0 -> activity.startActivity(
                         Intent(activity, SendClipActivity::class.java)
                             .putExtra(SendClipActivity.EXTRA_FILE, file.absolutePath)
                     )
-                } else {
-                    shareWithOtherApp(activity, file)
+                    1 -> shareWithOtherApp(activity, file)
+                    else -> shareJoined(activity, sameCamera)
                 }
             }
             .show()
+    }
+
+    /** Une los tramos del suceso en un vídeo (en la memoria temporal de la app) y lo comparte. */
+    private fun shareJoined(activity: Activity, parts: List<File>) {
+        val waiting = MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.share_joining)
+            .setMessage(R.string.share_joining_text)
+            .setCancelable(false)
+            .show()
+        thread(name = "unir-video") {
+            val dir = File(activity.cacheDir, "compartir")
+            dir.listFiles()?.forEach { it.delete() } // solo el último: no se acumulan
+            val first = parts.first()
+            val out = File(dir, first.name.removeSuffix(".mp4") + "_suceso.mp4")
+            val ok = try {
+                Mp4Joiner.join(parts, out)
+                out.length() > 0
+            } catch (e: Throwable) {
+                Reports.error("Unir vídeos", e)
+                false
+            }
+            activity.runOnUiThread {
+                waiting.dismiss()
+                if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                if (ok) shareWithOtherApp(activity, out)
+                else Toast.makeText(activity, R.string.share_join_failed, Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     fun shareWithOtherApp(activity: Activity, file: File) {

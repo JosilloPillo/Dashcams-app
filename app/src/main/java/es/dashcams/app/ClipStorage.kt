@@ -25,6 +25,38 @@ class ClipStorage(context: Context) {
     val savedDir: File = File(root, "guardados").apply { mkdirs() }
 
     private val prefs = context.applicationContext.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
+    /** Nombres que el usuario pone a sus eventos (solo en la app: el fichero no cambia de nombre). */
+    private val names = context.applicationContext.getSharedPreferences("nombres_eventos", Context.MODE_PRIVATE)
+
+    /** Nombre puesto por el usuario al evento de este clip, o null. */
+    fun nameOf(clip: File): String? = names.getString(clip.name, null)?.takeIf { it.isNotBlank() }
+
+    /** Pone (o quita, si [name] está vacío) el nombre a todos los clips de un evento. */
+    fun setName(clips: List<File>, name: String?) {
+        val edit = names.edit()
+        for (c in clips) {
+            if (name.isNullOrBlank()) edit.remove(c.name) else edit.putString(c.name, name.trim())
+        }
+        edit.apply()
+    }
+
+    /**
+     * Tramos de justo antes y justo después de [group] (en el bucle o guardados aparte), por si el
+     * suceso quedó partido y el usuario quiere añadirlos al compartir. Del más viejo al más nuevo.
+     */
+    fun neighbors(group: List<File>, exclude: Set<File> = emptySet()): List<File> {
+        if (group.isEmpty()) return emptyList()
+        val start = group.minOf { ClipNames.timeOf(it) }
+        val end = group.maxOf { ClipNames.timeOf(it) }
+        val cams = group.map { ClipNames.cameraBadge(it) }.toSet()
+        return (loopSegments() + savedClips())
+            .filter { it !in group && it !in exclude && ClipNames.cameraBadge(it) in cams }
+            .filter {
+                val t = ClipNames.timeOf(it)
+                t in (start - NEIGHBOR_MS)..(end + NEIGHBOR_MS)
+            }
+            .sortedBy { ClipNames.timeOf(it) }
+    }
 
     /** Espacio máximo para la grabación normal (se elige en Ajustes; 3 GB de serie). */
     fun loopLimitBytes(): Long = prefs.getInt(KEY_LIMIT_GB, 3).toLong() * GB
@@ -127,6 +159,7 @@ class ClipStorage(context: Context) {
     /** Borra un vídeo y su fichero de ruta. */
     fun delete(clip: File): Boolean {
         TrackLog.sidecar(clip).delete()
+        names.edit().remove(clip.name).apply()
         return clip.delete() || !clip.exists()
     }
 
@@ -163,6 +196,8 @@ class ClipStorage(context: Context) {
          * El año primero hace que en el ordenador o la galería salgan ordenados.
          */
         const val STAMP_FORMAT = "yyyy-MM-dd_HH-mm-ss"
+        /** Un tramo dura un minuto: lo que empiece hasta 75 s antes o después cuenta como vecino. */
+        private const val NEIGHBOR_MS = 75_000L
         private const val KEY_SEQ = "numero_grabacion"
         private const val KEY_LIMIT_GB = "limite_bucle_gb"
         const val GB = 1024L * 1024 * 1024

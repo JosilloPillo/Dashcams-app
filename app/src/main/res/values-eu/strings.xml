@@ -434,4 +434,17 @@
     <string name="voice_test_ok">✓ Ezagutua: «%1$s». Horrela gordeko da klipa.</string>
     <string name="voice_test_wrong">«%1$s» ulertu dut. Saiatu argiago esaten edo aukeratu beste esaldi bat.</string>
     <string name="voice_test_no_model">Aktibatu lehenik «Klipa ahotsarekin gorde» ahotsa deskargatzeko.</string>
+    <string name="share_other_this">Partekatu bideo hau beste aplikazio batekin</string>
+    <string name="share_other_joined">Partekatu gertaera osoa bideo bakarrean (%1$d zati)</string>
+    <string name="share_joining">Gertaera elkartzen…</string>
+    <string name="share_joining_text">Minutuak bideo bakarrean elkartzen dira, kalitaterik galdu gabe. Segundo batzuk behar ditu.</string>
+    <string name="share_join_failed">Ezin izan dira bideoak elkartu. Saiatu bereiz partekatzen.</string>
+    <string name="send_neighbor_before">aurreko minutua</string>
+    <string name="send_neighbor_after">hurrengo minutua</string>
+    <string name="rename">Aldatu izena</string>
+    <string name="rename_title">Gertaeraren izena</string>
+    <string name="rename_text">Aplikazioan bakarrik ikusten da: bideo-fitxategiak jatorrizko izena gordetzen du.</string>
+    <string name="rename_hint">Adibidez: Aurreratzea A-2an</string>
+    <string name="rename_save">Gorde</string>
+    <string name="rename_clear">Kendu izena</string>
 </resources>

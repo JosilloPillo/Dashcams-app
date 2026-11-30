@@ -1,12 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Cabecera de cada evento en la pestaña Eventos de Clips -->
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/groupTitle"
-    style="@style/Dashcams.KickerText"
+<!-- Cabecera de cada evento en la pestaña Eventos: nombre (si el usuario le ha puesto uno), fecha y
+     lápiz para renombrarlo. Tocar en cualquier parte de la cabecera abre el cambio de nombre. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/groupHeader"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/bg_settings_row"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
     android:paddingStart="20dp"
-    android:paddingTop="18dp"
-    android:paddingEnd="20dp"
-    android:paddingBottom="6dp"
-    android:textColor="@color/amarillo" />
+    android:paddingTop="16dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="6dp">
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/groupName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="@font/barlow_condensed_bold"
+            android:maxLines="1"
+            android:textColor="@android:color/white"
+            android:textSize="22sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/groupTitle"
+            style="@style/Dashcams.KickerText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/amarillo" />
+    </LinearLayout>
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:contentDescription="@string/rename"
+        android:src="@drawable/ic_edit"
+        app:tint="@color/texto_suave" />
+</LinearLayout>

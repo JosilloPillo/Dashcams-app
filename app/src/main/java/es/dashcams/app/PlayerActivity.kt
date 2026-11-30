@@ -262,8 +262,11 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun bindTexts() {
-        binding.title.text = ClipNames.title(file)
-        binding.subtitle.text = ClipNames.subtitle(this, file)
+        // Con nombre propio: el nombre arriba y la fecha en la línea de debajo
+        val name = storage.nameOf(file)
+        binding.title.text = name ?: ClipNames.title(file)
+        binding.subtitle.text = if (name != null) ClipNames.title(file) + " · " + ClipNames.subtitle(this, file)
+        else ClipNames.subtitle(this, file)
         val isProt = storage.isProtected(file)
         // Protegido: botón en amarillo con el candado cerrado (tocar para desproteger)
         binding.btnProtect.setBackgroundResource(if (isProt) R.drawable.bg_tile_on else R.drawable.bg_tile)

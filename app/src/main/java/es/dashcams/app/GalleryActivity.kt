@@ -35,6 +35,8 @@ class GalleryActivity : AppCompatActivity() {
         onKeep = { keep(it) },
         onTab = { loop -> showLoop = loop; refresh() },
         onDeleteAll = { confirmDeleteAll() },
+        nameOf = { storage.nameOf(it) },
+        onRename = { rename(it) },
     )
     private var showLoop = false
 
@@ -77,6 +79,37 @@ class GalleryActivity : AppCompatActivity() {
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
                 storage.delete(file)
+                refresh()
+            }
+            .show()
+    }
+
+    /** Nombre propio para un evento (solo en la app: los ficheros no cambian de nombre). */
+    private fun rename(group: EventGroup) {
+        val dp = resources.displayMetrics.density
+        val input = android.widget.EditText(this).apply {
+            setText(storage.nameOf(group.files.first()) ?: "")
+            setSelection(text.length)
+            hint = getString(R.string.rename_hint)
+            isSingleLine = true
+            filters = arrayOf(android.text.InputFilter.LengthFilter(40))
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+        val box = android.widget.FrameLayout(this).apply {
+            setPadding((24 * dp).toInt(), (8 * dp).toInt(), (24 * dp).toInt(), 0)
+            addView(input)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.rename_title)
+            .setMessage(R.string.rename_text)
+            .setView(box)
+            .setNegativeButton(R.string.cancel, null)
+            .setNeutralButton(R.string.rename_clear) { _, _ ->
+                storage.setName(group.files, null)
+                refresh()
+            }
+            .setPositiveButton(R.string.rename_save) { _, _ ->
+                storage.setName(group.files, input.text.toString())
                 refresh()
             }
             .show()
@@ -130,6 +163,8 @@ class ClipAdapter(
     private val onKeep: (File) -> Unit,
     private val onTab: (Boolean) -> Unit,
     private val onDeleteAll: () -> Unit,
+    private val nameOf: (File) -> String? = { null },
+    private val onRename: (EventGroup) -> Unit = {},
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     /** Filas de la lista: un [File] por clip y, en Eventos, un [String] con la cabecera de cada evento. */
@@ -186,8 +221,14 @@ class ClipAdapter(
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (holder) {
             is HeaderHolder -> bindHeader(holder.binding)
-            is GroupHolder -> holder.binding.groupTitle.text =
-                ClipNames.groupTitle(holder.binding.root.context, (items[position - 1] as EventGroup).files)
+            is GroupHolder -> {
+                val group = items[position - 1] as EventGroup
+                val name = nameOf(group.files.first())
+                holder.binding.groupName.text = name
+                holder.binding.groupName.isVisible = name != null
+                holder.binding.groupTitle.text = ClipNames.groupTitle(holder.binding.root.context, group.files)
+                holder.binding.groupHeader.setOnClickListener { onRename(group) }
+            }
             is ClipHolder -> bindClip(holder.binding, position)
         }
     }

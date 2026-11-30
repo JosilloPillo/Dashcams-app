@@ -435,4 +435,17 @@
     <string name="voice_test_ok">✓ Reconocida: «%1$s». Así se guardará el clip.</string>
     <string name="voice_test_wrong">He entendido «%1$s». Prueba a decirla más clara o elige otra frase.</string>
     <string name="voice_test_no_model">Activa primero «Guardar el clip con la voz» para descargar la voz.</string>
+    <string name="share_other_this">Compartir este vídeo con otra app</string>
+    <string name="share_other_joined">Compartir todo el suceso en un vídeo (%1$d partes)</string>
+    <string name="share_joining">Uniendo el suceso…</string>
+    <string name="share_joining_text">Se juntan los minutos en un solo vídeo, sin perder calidad. Tarda unos segundos.</string>
+    <string name="share_join_failed">No se han podido unir los vídeos. Prueba a compartirlos por separado.</string>
+    <string name="send_neighbor_before">minuto anterior</string>
+    <string name="send_neighbor_after">minuto siguiente</string>
+    <string name="rename">Cambiar nombre</string>
+    <string name="rename_title">Nombre del evento</string>
+    <string name="rename_text">Solo se ve en la app: el archivo de vídeo conserva su nombre original.</string>
+    <string name="rename_hint">Por ejemplo: Adelantamiento en la A-2</string>
+    <string name="rename_save">Guardar</string>
+    <string name="rename_clear">Quitar nombre</string>
 </resources>
