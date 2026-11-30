@@ -48,8 +48,7 @@ class SendClipActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, blockBackWhileSending)
         binding.btnBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
-        // Cabecera como en los vídeos: marca, kicker, título con una palabra en degradado
-        binding.brandText.text = Brand.wordmark()
+        // Cabecera como en los vídeos: kicker y título con una palabra en degradado
         binding.title.text = Brand.highlight(getString(R.string.send_heading), getString(R.string.send_heading_highlight))
         Brand.enter(binding.kicker, delayMs = 50, fromDp = -12f, durationMs = 400)
         Brand.enter(binding.title, delayMs = 150, fromDp = 20f)
@@ -57,7 +56,9 @@ class SendClipActivity : AppCompatActivity() {
         binding.lanes.running = false
 
         val chosen = intent.getStringExtra(EXTRA_FILE)?.let { File(it) }
-        val eventFiles = if (chosen == null) emptyList() else ClipNames.eventParts(chosen, ClipStorage(this).savedClips())
+        // Sin los vídeos vacíos o rotos (de cuando la cámara no llegó a grabar): no sirven para nada
+        val eventFiles = if (chosen == null) emptyList()
+        else ClipNames.eventParts(chosen, ClipStorage(this).savedClips()).filter { it == chosen || it.length() >= ClipStorage.MIN_USEFUL_BYTES }
         if (eventFiles.isEmpty()) {
             Toast.makeText(this, getString(R.string.send_not_found), Toast.LENGTH_SHORT).show()
             finish()

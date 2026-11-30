@@ -41,21 +41,25 @@ class ClipStorage(context: Context) {
     }
 
     /**
-     * Tramos de justo antes y justo después de [group] (en el bucle o guardados aparte), por si el
-     * suceso quedó partido y el usuario quiere añadirlos al compartir. Del más viejo al más nuevo.
+     * El tramo de justo antes y el de justo después de [group], de cada cámara (en el bucle o
+     * guardados aparte), por si el suceso quedó partido y el usuario quiere añadirlos al compartir.
+     * Solo el más cercano por cada lado, y sin vídeos vacíos. Del más viejo al más nuevo.
      */
     fun neighbors(group: List<File>, exclude: Set<File> = emptySet()): List<File> {
         if (group.isEmpty()) return emptyList()
         val start = group.minOf { ClipNames.timeOf(it) }
         val end = group.maxOf { ClipNames.timeOf(it) }
-        val cams = group.map { ClipNames.cameraBadge(it) }.toSet()
-        return (loopSegments() + savedClips())
-            .filter { it !in group && it !in exclude && ClipNames.cameraBadge(it) in cams }
-            .filter {
-                val t = ClipNames.timeOf(it)
-                t in (start - NEIGHBOR_MS)..(end + NEIGHBOR_MS)
-            }
-            .sortedBy { ClipNames.timeOf(it) }
+        val candidates = (loopSegments() + savedClips())
+            .filter { it !in group && it !in exclude && it.length() >= MIN_USEFUL_BYTES }
+        val result = mutableListOf<File>()
+        for (cam in group.map { ClipNames.cameraBadge(it) }.toSet()) {
+            val sameCam = candidates.filter { ClipNames.cameraBadge(it) == cam }
+            sameCam.filter { ClipNames.timeOf(it) in (start - NEIGHBOR_MS) until start }
+                .maxByOrNull { ClipNames.timeOf(it) }?.let { result += it }
+            sameCam.filter { ClipNames.timeOf(it) in (end + 1)..(end + NEIGHBOR_MS) }
+                .minByOrNull { ClipNames.timeOf(it) }?.let { result += it }
+        }
+        return result.sortedWith(compareBy<File> { ClipNames.timeOf(it) }.thenBy { ClipNames.cameraBadge(it) })
     }
 
     /** Espacio máximo para la grabación normal (se elige en Ajustes; 3 GB de serie). */
@@ -198,6 +202,8 @@ class ClipStorage(context: Context) {
         const val STAMP_FORMAT = "yyyy-MM-dd_HH-mm-ss"
         /** Un tramo dura un minuto: lo que empiece hasta 75 s antes o después cuenta como vecino. */
         private const val NEIGHBOR_MS = 75_000L
+        /** Por debajo de esto un vídeo está vacío o roto (la cámara no llegó a grabar). */
+        const val MIN_USEFUL_BYTES = 300L * 1024
         private const val KEY_SEQ = "numero_grabacion"
         private const val KEY_LIMIT_GB = "limite_bucle_gb"
         const val GB = 1024L * 1024 * 1024

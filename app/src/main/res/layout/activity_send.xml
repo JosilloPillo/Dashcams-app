@@ -12,7 +12,7 @@
         android:orientation="vertical"
         android:paddingBottom="24dp">
 
-        <!-- Barra: volver · marca -->
+        <!-- Barra: volver (sin marca: como en Clips, Ajustes y el reproductor) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -30,24 +30,6 @@
                 android:contentDescription="@string/back"
                 android:src="@drawable/ic_back" />
 
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
-
-            <ImageView
-                android:layout_width="22dp"
-                android:layout_height="26dp"
-                android:contentDescription="@null"
-                android:src="@drawable/escudo" />
-
-            <TextView
-                android:id="@+id/brandText"
-                style="@style/Dashcams.Wordmark"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textSize="20sp" />
         </LinearLayout>
 
         <!-- Kicker + título + fecha del evento -->
