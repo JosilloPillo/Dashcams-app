@@ -22,6 +22,16 @@ import kotlin.math.abs
 object Telemetry {
     @Volatile var showCoords = true
     @Volatile var showSpeed = true
+    /** Fuerza G en el vídeo (arriba a la izquierda). Apagada de serie. */
+    @Volatile var showGForce = false
+
+    /** Fuerza G horizontal (frenazos, acelerones, curvas y golpes), con los picos sostenidos un momento. */
+    @Volatile var gForce = 0f
+    /** Último golpe detectado: momento (reloj del sistema) y fuerza, para resaltarlo en el vídeo. */
+    @Volatile var impactAt = 0L
+    @Volatile var impactG = 0f
+    /** «GOLPE» en el idioma de la app (lo pone la pantalla principal). */
+    @Volatile var impactLabel = "GOLPE"
     /** El escudo y «dashcams.es» salen siempre: la app es gratis y así la gente puede encontrarla. */
     const val showBrand = true
 

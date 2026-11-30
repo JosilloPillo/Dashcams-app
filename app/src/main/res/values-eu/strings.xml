@@ -95,11 +95,11 @@
     <string name="sound_note_on">Autoaren barruko soinua grabatzen da.</string>
     <string name="sound_note_off">Bideoak soinurik gabe grabatzen dira.</string>
     <string name="overlay_note_unsupported">Mugikor honek ez du uzten bideoaren barruan daturik jartzen; beraz, ez da agertuko ez data ez gainerakoa.</string>
-    <string name="overlay_note">Data, ordua eta dashcams.es armarria beti agertzen dira. Abiadura eta koordenatuak ken ditzakezu.</string>
-    <string name="location_note_off">GPSa itzalita dago: ez da kokapena erabiltzen.</string>
+    <string name="overlay_note">Data, ordua eta dashcams.es armarria beti agertzen dira. Abiadura, koordenatuak eta G indarra kendu edo jar ditzakezu.</string>
+    <string name="location_note_off">GPSa itzalita dago: ez da kokapena erabiltzen eta klipek ez dute ibilbiderik ez abiadurarik izango erreproduzigailuan.</string>
     <string name="location_note_no_permission">Kokapenaren baimena falta da: aktibatu abiadura edo koordenatuak eskatzeko.</string>
     <string name="location_note_searching">GPS seinalea bilatzen… (aire zabalean minutu bat baino gutxiago behar du).</string>
-    <string name="location_note_ok">GPSa martxan. Abiadura gutxi gorabeherakoa da. Kokapena bideora bakarrik doa, ez da mugikorretik ateratzen.</string>
+    <string name="location_note_ok">GPSa martxan. Abiadura gutxi gorabeherakoa da. Kokapena bideora eta klip bakoitzaren ibilbidera doa, eta ez da mugikorretik ateratzen.</string>
     <string name="background_note_off">Aplikaziotik irtetean grabazioa gelditu egiten da, eta itzultzean jarraitu.</string>
     <string name="background_note_ok">Aplikaziotik irteten bazara, grabatzen jarraitzen du («Klipa gorde» duen jakinarazpen bat ikusiko duzu). Atzera sakatzean gelditzen da.</string>
     <string name="background_note_restricted">Aplikaziotik irteten bazara, grabatzen jarraitzen du, «Klipa gorde» duen jakinarazpen batekin. Mugikor batzuek (Xiaomi, Huawei, Oppo…) aplikazioak ixten dituzte bateria aurrezteko: sakatu beheko botoia eta kendu murrizketa Dashcams Españari.</string>
@@ -351,4 +351,6 @@
     <string name="report_note">Mugikorraren GPStik eta sentsoreetatik hartutako datuak: hainbat metroko eta segundo batzuetako errore-tartea izan dezakete. Ordua mugikorrarena da. Kolpearen indarra gutxi gorabeherakoa da eta mugikorra nola dagoen lotuta araberakoa.</string>
     <string name="report_generated">Dashcams España aplikazioarekin sortua (dashcams.es), %s</string>
     <string name="report_page">%d. orria</string>
+    <string name="settings_overlay_gforce">G indarra (goian ezkerrean)</string>
+    <string name="overlay_impact">KOLPEA</string>
 </resources>

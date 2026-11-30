@@ -38,10 +38,9 @@ class ImpactSensor(context: Context, private val onImpact: (g: Float) -> Unit) :
     val isAvailable: Boolean get() = sensor != null
 
     var level: Level = Level.MEDIUM
-        set(value) {
-            field = value
-            if (value == Level.OFF) stop()
-        }
+
+    /** Hace falta el sensor: para detectar golpes o para enseñar la fuerza G en el vídeo. */
+    val isWanted: Boolean get() = level != Level.OFF || Telemetry.showGForce
 
     var isRunning = false
         private set
@@ -52,7 +51,7 @@ class ImpactSensor(context: Context, private val onImpact: (g: Float) -> Unit) :
     private var lastImpact = 0L
 
     fun start() {
-        if (isRunning || sensor == null || level == Level.OFF) return
+        if (isRunning || sensor == null || !isWanted) return
         gravityReady = false
         startedAt = SystemClock.elapsedRealtime()
         isRunning = manager?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_GAME) == true
@@ -65,6 +64,7 @@ class ImpactSensor(context: Context, private val onImpact: (g: Float) -> Unit) :
         } catch (e: Exception) {
         }
         isRunning = false
+        Telemetry.gForce = 0f
     }
 
     override fun onSensorChanged(event: SensorEvent) {
@@ -99,11 +99,19 @@ class ImpactSensor(context: Context, private val onImpact: (g: Float) -> Unit) :
         val now = SystemClock.elapsedRealtime()
         // Los primeros segundos el filtro aún se está ajustando a cómo está colocado el móvil
         if (now - startedAt < WARMUP_MS) return
+
+        // Para el vídeo: el pico se mantiene y baja poco a poco, para que se pueda leer
+        Telemetry.gForce = max(horizontalG, Telemetry.gForce * DISPLAY_DECAY)
+
+        if (level == Level.OFF) return
         val threshold = level.threshold
         if (horizontalG >= threshold || totalG >= threshold * VERTICAL_FACTOR) {
             if (now - lastImpact < COOLDOWN_MS) return
             lastImpact = now
-            onImpact(max(horizontalG, totalG))
+            val g = max(horizontalG, totalG)
+            Telemetry.impactG = g
+            Telemetry.impactAt = System.currentTimeMillis()
+            onImpact(g)
         }
     }
 
@@ -116,5 +124,7 @@ class ImpactSensor(context: Context, private val onImpact: (g: Float) -> Unit) :
         private const val COOLDOWN_MS = 20_000L
         /** Un tirón con mucha parte vertical (bache) tiene que ser bastante más fuerte. */
         private const val VERTICAL_FACTOR = 1.6f
+        /** Unas 50 lecturas por segundo: el valor que se ve baja a la mitad en ~0,5 s. */
+        private const val DISPLAY_DECAY = 0.973f
     }
 }

@@ -95,11 +95,11 @@
     <string name="sound_note_on">Es grava el so de l\'interior del cotxe.</string>
     <string name="sound_note_off">Els vídeos es graven sense so.</string>
     <string name="overlay_note_unsupported">Aquest mòbil no permet posar dades dins del vídeo, així que no hi sortiran ni la data ni la resta.</string>
-    <string name="overlay_note">La data, l\'hora i l\'escut amb dashcams.es surten sempre. La velocitat i les coordenades les pots treure.</string>
-    <string name="location_note_off">El GPS està apagat: no es fa servir la ubicació.</string>
+    <string name="overlay_note">La data, l\'hora i l\'escut amb dashcams.es surten sempre. La velocitat, les coordenades i la força G les pots treure o posar.</string>
+    <string name="location_note_off">El GPS està apagat: no es fa servir la ubicació i els clips no tindran recorregut ni velocitat al reproductor.</string>
     <string name="location_note_no_permission">Falta el permís d\'ubicació: activa velocitat o coordenades per demanar-lo.</string>
     <string name="location_note_searching">Buscant senyal GPS… (a l\'aire lliure triga menys d\'un minut).</string>
-    <string name="location_note_ok">GPS funcionant. La velocitat és orientativa. La ubicació només va al vídeo, no surt del mòbil.</string>
+    <string name="location_note_ok">GPS funcionant. La velocitat és orientativa. La ubicació va al vídeo i al recorregut de cada clip, i no surt del mòbil.</string>
     <string name="background_note_off">En sortir de l\'app s\'atura la gravació i continua en tornar.</string>
     <string name="background_note_ok">Si surts de l\'app continua gravant (veuràs una notificació amb «Desar el clip»). En prémer Enrere s\'atura.</string>
     <string name="background_note_restricted">Si surts de l\'app continua gravant, amb una notificació amb «Desar el clip». Alguns mòbils (Xiaomi, Huawei, Oppo…) tanquen les apps per estalviar bateria: prem el botó de sota i treu la restricció a Dashcams España.</string>
@@ -351,4 +351,6 @@
     <string name="report_note">Dades preses del GPS i dels sensors del mòbil: poden tenir un marge d\'error de diversos metres i d\'algun segon. L\'hora és la del mòbil. La força del cop és orientativa i depèn de com estigui subjecte el mòbil.</string>
     <string name="report_generated">Generat amb l\'app Dashcams España (dashcams.es) el %s</string>
     <string name="report_page">Pàgina %d</string>
+    <string name="settings_overlay_gforce">Força G (a dalt a l\'esquerra)</string>
+    <string name="overlay_impact">COP</string>
 </resources>

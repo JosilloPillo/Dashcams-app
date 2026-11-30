@@ -104,8 +104,9 @@ class MainActivity : AppCompatActivity(),
     private var batteryLevel = -1
     private var charging = false
 
-    /** Hoja de Ajustes abierta (para refrescarla si cambian permisos o la descarga de la voz). */
+    /** Ajustes abiertos (para refrescarlos si cambian permisos o la descarga de la voz). */
     private var settings: SheetSettingsBinding? = null
+    private var settingsHost: SettingsActivity? = null
 
     private val soundPool: SoundPool = SoundPool.Builder()
         .setMaxStreams(1)
@@ -121,7 +122,11 @@ class MainActivity : AppCompatActivity(),
     private var beepId = 0
 
     private val requestPermissions =
-        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { onPermissionsResult() }
+
+    /** Tras pedir permisos (desde aquí o desde la pantalla de Ajustes). */
+    fun onPermissionsResult() {
+        run {
             if (hasCameraPermission()) {
                 startCameraOnce()
             } else {
@@ -147,6 +152,17 @@ class MainActivity : AppCompatActivity(),
             syncVoice()
             syncLocation()
         }
+    }
+
+    /** Pide permisos desde la pantalla que esté a la vista (Ajustes o esta). */
+    private fun askPermissions(permissions: Array<String>) {
+        val host = settingsHost
+        if (host != null && !host.isFinishing) host.askPermissions(permissions)
+        else requestPermissions.launch(permissions)
+    }
+
+    /** Contexto para diálogos y pantallas del sistema: el de Ajustes si está abierta. */
+    private fun ui(): Context = settingsHost?.takeIf { !it.isFinishing } ?: this
 
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -211,7 +227,9 @@ class MainActivity : AppCompatActivity(),
         }
         CrashLog.install(this)
         Reports.init(this)
+        instance = this
         Telemetry.searchingText = getString(R.string.overlay_gps_searching)
+        Telemetry.impactLabel = getString(R.string.overlay_impact)
         CrashLog.beforeCrash = { if (::dashcam.isInitialized) dashcam.stopLoop() }
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -243,6 +261,7 @@ class MainActivity : AppCompatActivity(),
         bubbleOn = prefs.getBoolean(KEY_BUBBLE, false) // apagado de serie: al activarlo se piden los permisos
         Telemetry.showSpeed = prefs.getBoolean(KEY_OVERLAY_SPEED, true)
         Telemetry.showCoords = prefs.getBoolean(KEY_OVERLAY_COORDS, true)
+        Telemetry.showGForce = prefs.getBoolean(KEY_OVERLAY_G, false)
         applyPreviewScale()
         beepId = soundPool.load(this, R.raw.guardado, 1)
 
@@ -368,6 +387,7 @@ class MainActivity : AppCompatActivity(),
         } catch (e: Exception) {
         }
         if (RecordingService.controls === this) RecordingService.controls = null
+        if (instance === this) instance = null
         FloatingButton.hide(this)
         dashcam.release()
         voice.release()
@@ -490,7 +510,7 @@ class MainActivity : AppCompatActivity(),
     /** El detector de golpes solo funciona mientras se graba. */
     private fun syncImpact() {
         if (!::impact.isInitialized) return
-        if (dashcam.isLoopRunning && impact.level != ImpactSensor.Level.OFF) impact.start() else impact.stop()
+        if (dashcam.isLoopRunning && impact.isWanted) impact.start() else impact.stop()
     }
 
     private fun onImpact(g: Float) {
@@ -581,12 +601,28 @@ class MainActivity : AppCompatActivity(),
 
     // ---- Ajustes ----
 
+    /** Ajustes se abre en su propia pantalla, en vertical (como Clips). La grabación sigue. */
     private fun openSettings() {
-        val sheet = BottomSheetDialog(this)
-        val s = SheetSettingsBinding.inflate(layoutInflater)
-        sheet.setContentView(s.root)
+        inAppScreen = true
+        startActivity(Intent(this, SettingsActivity::class.java))
+    }
+
+    /** Ajustes ya no está a la vista. */
+    fun unbindSettings(host: SettingsActivity) {
+        if (settingsHost !== host) return
+        settingsHost = null
+        settings = null
+    }
+
+    /** La pantalla de Ajustes está a la vista otra vez (p. ej. al volver de un permiso del sistema). */
+    fun refreshSettingsScreen() {
+        settings?.let { refreshSettings(it) }
+    }
+
+    /** Monta los ajustes en la pantalla de Ajustes: el estado y la lógica siguen aquí. */
+    fun bindSettings(host: SettingsActivity, s: SheetSettingsBinding) {
         settings = s
-        sheet.setOnDismissListener { settings = null }
+        settingsHost = host
 
         s.title.text = Brand.highlight(getString(R.string.settings), getString(R.string.settings))
         refreshSettings(s)
@@ -597,7 +633,7 @@ class MainActivity : AppCompatActivity(),
             dashcam.soundOn = on
             prefs.edit().putBoolean(KEY_SOUND, on).apply()
             if (on && !hasAudioPermission()) {
-                requestPermissions.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
+                askPermissions(arrayOf(Manifest.permission.RECORD_AUDIO))
             }
             refreshSettings(s)
         }
@@ -630,6 +666,13 @@ class MainActivity : AppCompatActivity(),
             askLocationIfNeeded()
             refreshSettings(s)
         }
+        s.switchGForce.setOnCheckedChangeListener { _, on ->
+            if (on == Telemetry.showGForce) return@setOnCheckedChangeListener
+            Telemetry.showGForce = on
+            prefs.edit().putBoolean(KEY_OVERLAY_G, on).apply()
+            syncImpact()
+            refreshSettings(s)
+        }
 
         // Segundo plano
         s.switchBackground.setOnCheckedChangeListener { _, on ->
@@ -656,14 +699,14 @@ class MainActivity : AppCompatActivity(),
         }
         s.btnPrivacy.setOnClickListener {
             try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Reports.PRIVACY_URL)))
+                ui().startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Reports.PRIVACY_URL)))
             } catch (ignored: Exception) {
             }
         }
         s.btnLanguage.setOnClickListener { chooseLanguage(s) }
         s.btnWelcome.setOnClickListener {
             inAppScreen = true // es una pantalla de la propia app: ni parar ni sacar el botón flotante
-            startActivity(Intent(this, WelcomeActivity::class.java))
+            ui().startActivity(Intent(this, WelcomeActivity::class.java))
         }
         s.switchBubble.setOnCheckedChangeListener { _, on ->
             bubbleOn = on
@@ -684,7 +727,7 @@ class MainActivity : AppCompatActivity(),
             if (mode == dashcam.cameraMode) return@setOnCheckedChangeListener
             val filmsInside = mode != DashcamController.CameraMode.ROAD
             if (filmsInside && !prefs.getBoolean(KEY_INSIDE_WARNED, false)) {
-                MaterialAlertDialogBuilder(this)
+                MaterialAlertDialogBuilder(ui())
                     .setTitle(R.string.inside_title)
                     .setMessage(R.string.inside_text)
                     .setNegativeButton(R.string.cancel) { _, _ -> checkCameraRadio(s) }
@@ -727,10 +770,6 @@ class MainActivity : AppCompatActivity(),
             refreshSettings(s)
             syncVoice()
         }
-
-        sheet.behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        sheet.behavior.skipCollapsed = true
-        sheet.show()
     }
 
     /** Pone los interruptores y textos de la hoja según el estado actual. */
@@ -751,6 +790,7 @@ class MainActivity : AppCompatActivity(),
         // Datos en el vídeo
         s.switchSpeed.isChecked = Telemetry.showSpeed
         s.switchCoords.isChecked = Telemetry.showCoords
+        s.switchGForce.isChecked = Telemetry.showGForce
         s.overlayNote.text = if (dashcam.isCameraReady && !dashcam.overlayActive) {
             getString(R.string.overlay_note_unsupported)
         } else {
@@ -843,7 +883,7 @@ class MainActivity : AppCompatActivity(),
 
     private fun askLocationIfNeeded() {
         if (wantsLocation() && !location.hasPermission()) {
-            requestPermissions.launch(
+            askPermissions(
                 arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
             )
         }
@@ -1000,7 +1040,7 @@ class MainActivity : AppCompatActivity(),
         val options = ClipStorage.LIMIT_OPTIONS.filter { it == 3 || it * ClipStorage.GB <= room }
         val labels = options.map { getString(R.string.limit_option, it, it * 7) }.toTypedArray()
         val current = options.indexOf(store.loopLimitGb()).coerceAtLeast(0)
-        MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(ui())
             .setTitle(R.string.limit_title)
             .setSingleChoiceItems(labels, current) { dialog, which ->
                 store.setLoopLimitGb(options[which])
@@ -1023,14 +1063,15 @@ class MainActivity : AppCompatActivity(),
         val tag = androidx.appcompat.app.AppCompatDelegate.getApplicationLocales()[0]?.language
         val names = (listOf(getString(R.string.language_system)) + languages.map { it.second }).toTypedArray()
         val current = languages.indexOfFirst { it.first == tag } + 1
-        MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(ui())
             .setTitle(R.string.settings_language)
             .setSingleChoiceItems(names, current) { dialog, which ->
                 dialog.dismiss()
                 if (which == current) return@setSingleChoiceItems
                 val locales = if (which == 0) androidx.core.os.LocaleListCompat.getEmptyLocaleList()
                 else androidx.core.os.LocaleListCompat.forLanguageTags(languages[which - 1].first)
-                // La pantalla se vuelve a crear en el nuevo idioma
+                // Se vuelve a la pantalla principal, que se vuelve a crear en el nuevo idioma
+                settingsHost?.finish()
                 androidx.appcompat.app.AppCompatDelegate.setApplicationLocales(locales)
             }
             .setNegativeButton(R.string.cancel, null)
@@ -1066,12 +1107,12 @@ class MainActivity : AppCompatActivity(),
     private fun openOverlaySettings() {
         Toast.makeText(this, getString(R.string.toast_overlay_permission), Toast.LENGTH_LONG).show()
         try {
-            startActivity(
+            ui().startActivity(
                 Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
             )
         } catch (e: Exception) {
             try {
-                startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
+                ui().startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION))
             } catch (ignored: Exception) {
             }
         }
@@ -1084,10 +1125,10 @@ class MainActivity : AppCompatActivity(),
             Toast.LENGTH_LONG
         ).show()
         try {
-            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            ui().startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         } catch (e: Exception) {
             try {
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://dontkillmyapp.com/")))
+                ui().startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://dontkillmyapp.com/")))
             } catch (ignored: Exception) {
             }
         }
@@ -1103,7 +1144,7 @@ class MainActivity : AppCompatActivity(),
             return
         }
         voice.resetFailure()
-        if (!hasAudioPermission()) requestPermissions.launch(arrayOf(Manifest.permission.RECORD_AUDIO))
+        if (!hasAudioPermission()) askPermissions(arrayOf(Manifest.permission.RECORD_AUDIO))
         if (!voice.isModelReady) {
             voice.downloadModel(
                 onProgress = { p ->
@@ -1156,11 +1197,12 @@ class MainActivity : AppCompatActivity(),
     /** Fila de banderas en Ajustes para elegir el icono de la app. */
     private fun buildIconRow(s: SheetSettingsBinding) {
         val row = s.iconRow
+        val ctx = ui()
         row.removeAllViews()
         val dp = resources.displayMetrics.density
         val selected = AppIcons.current(this)
         for (icon in AppIcons.all) {
-            val item = LinearLayout(this).apply {
+            val item = LinearLayout(ctx).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding((8 * dp).toInt(), (8 * dp).toInt(), (8 * dp).toInt(), (6 * dp).toInt())
@@ -1172,12 +1214,12 @@ class MainActivity : AppCompatActivity(),
                 isClickable = true
                 isFocusable = true
             }
-            item.addView(ImageView(this).apply {
+            item.addView(ImageView(ctx).apply {
                 setImageResource(icon.shield)
                 adjustViewBounds = true
                 scaleType = ImageView.ScaleType.FIT_CENTER
             }, LinearLayout.LayoutParams((44 * dp).toInt(), (52 * dp).toInt()))
-            item.addView(TextView(this).apply {
+            item.addView(TextView(ctx).apply {
                 text = icon.name
                 setTextColor(Color.WHITE)
                 textSize = 12f
@@ -1195,7 +1237,7 @@ class MainActivity : AppCompatActivity(),
 
     private fun askIconChange(s: SheetSettingsBinding, icon: AppIcons.Icon) {
         if (icon.id == AppIcons.current(this).id) return
-        MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder(ui())
             .setTitle(R.string.icon_change_title)
             .setMessage(
                 getString(R.string.icon_change_text, icon.name)
@@ -1432,6 +1474,11 @@ class MainActivity : AppCompatActivity(),
         private const val KEY_INSIDE_CORNER = "esquina_interior"
         private const val KEY_OVERLAY_SPEED = "datos_velocidad"
         private const val KEY_OVERLAY_COORDS = "datos_coordenadas"
+        private const val KEY_OVERLAY_G = "datos_fuerza_g"
+
+        /** La pantalla principal abierta (la usa Ajustes, que es otra pantalla). */
+        var instance: MainActivity? = null
+            private set
 
         /** Por debajo de esto el kicker avisa de que queda poco espacio. */
         private const val LOW_SPACE_GB = 2f

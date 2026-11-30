@@ -21,7 +21,8 @@ import java.util.Locale
  * Dibuja encima de cada fotograma del vídeo, con el estilo de la guía:
  *  - abajo a la izquierda, una pastilla azul marino translúcida con la fecha y hora (siempre),
  *    la velocidad y las coordenadas (opcionales);
- *  - abajo a la derecha, el escudo y «dashcams.es» con «dashcams» en degradado amarillo (opcional).
+ *  - abajo a la derecha, el escudo y «dashcams.es» con «dashcams» en degradado amarillo;
+ *  - arriba a la izquierda, la fuerza G (opcional), en rojo unos segundos tras un golpe.
  *
  * Se llama desde el hilo de la cámara, unas 30 veces por segundo.
  */
@@ -50,6 +51,12 @@ class OverlayRenderer(context: Context) {
     }
     private val bitmapPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     private val rect = RectF()
+    private val impactPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = 0xD9C8161D.toInt() // rojo de la marca al 85 %
+    }
+    private val barBack = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0x40FFFFFF }
+    private val barFill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val decimal = Locale.forLanguageTag("es-ES")
 
     private val dateFormat = SimpleDateFormat("dd/MM/yyyy  HH:mm:ss", Locale.US)
     private var lastSecond = -1L
@@ -124,6 +131,50 @@ class OverlayRenderer(context: Context) {
         }
 
         if (Telemetry.showBrand) drawBrand(canvas, w, h, s, margin)
+        if (Telemetry.showGForce) drawGForce(canvas, s, margin, pad, now)
+    }
+
+    /** Arriba a la izquierda: «0,4 G» con una barra; tras un golpe, «GOLPE 2,4 G» en rojo 4 s. */
+    private fun drawGForce(canvas: Canvas, s: Float, margin: Float, pad: Float, now: Long) {
+        val impact = now - Telemetry.impactAt < IMPACT_SHOW_MS
+        val g = if (impact) Telemetry.impactG else Telemetry.gForce
+        val value = String.format(decimal, "%.1f G", g)
+        val text = if (impact) Telemetry.impactLabel + "  " + value else value
+
+        textPaint.textSize = 34f * s
+        val barW = 120f * s
+        val barH = 10f * s
+        val gap = 18f * s
+        val textW = textPaint.measureText(text)
+        val boxW = pad + textW + (if (impact) 0f else gap + barW) + pad
+        val boxH = textPaint.textSize * 1.32f + pad
+        rect.set(margin, margin, margin + boxW, margin + boxH)
+        canvas.drawRoundRect(rect, 18f * s, 18f * s, if (impact) impactPaint else pillPaint)
+
+        val baseline = rect.centerY() - (textPaint.ascent() + textPaint.descent()) / 2
+        canvas.drawText(text, margin + pad, baseline, textPaint)
+
+        if (!impact) {
+            // Barra de 0 a 1,5 G: verde, ámbar a partir de 0,5 G y roja a partir de 1 G
+            val x = margin + pad + textW + gap
+            val y = rect.centerY() - barH / 2
+            rect.set(x, y, x + barW, y + barH)
+            canvas.drawRoundRect(rect, barH / 2, barH / 2, barBack)
+            val frac = (g / 1.5f).coerceIn(0f, 1f)
+            if (frac > 0.01f) {
+                barFill.color = when {
+                    g >= 1f -> 0xFFE0262C.toInt()
+                    g >= 0.5f -> 0xFFFBB80C.toInt()
+                    else -> 0xFF22A447.toInt()
+                }
+                rect.set(x, y, x + barW * frac, y + barH)
+                canvas.drawRoundRect(rect, barH / 2, barH / 2, barFill)
+            }
+        }
+    }
+
+    private companion object {
+        const val IMPACT_SHOW_MS = 4_000L
     }
 
     /** Escudo + «dashcams.es» abajo a la derecha. */

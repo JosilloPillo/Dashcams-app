@@ -95,11 +95,11 @@
     <string name="sound_note_on">Grávase o son do interior do coche.</string>
     <string name="sound_note_off">Os vídeos grávanse sen son.</string>
     <string name="overlay_note_unsupported">Este móbil non permite poñer datos dentro do vídeo, así que non sairán nin a data nin o demais.</string>
-    <string name="overlay_note">A data, a hora e o escudo con dashcams.es saen sempre. A velocidade e as coordenadas podes quitalas.</string>
-    <string name="location_note_off">O GPS está apagado: non se usa a localización.</string>
+    <string name="overlay_note">A data, a hora e o escudo con dashcams.es saen sempre. A velocidade, as coordenadas e a forza G podes quitalas ou poñelas.</string>
+    <string name="location_note_off">O GPS está apagado: non se usa a localización e os clips non terán percorrido nin velocidade no reprodutor.</string>
     <string name="location_note_no_permission">Falta o permiso de localización: activa velocidade ou coordenadas para pedilo.</string>
     <string name="location_note_searching">Buscando sinal GPS… (ao aire libre tarda menos dun minuto).</string>
-    <string name="location_note_ok">GPS funcionando. A velocidade é orientativa. A localización só vai ao vídeo, non sae do móbil.</string>
+    <string name="location_note_ok">GPS funcionando. A velocidade é orientativa. A localización vai ao vídeo e ao percorrido de cada clip, e non sae do móbil.</string>
     <string name="background_note_off">Ao saír da app párase a gravación e segue ao volver.</string>
     <string name="background_note_ok">Se saes da app segue gravando (verás unha notificación con «Gardar o clip»). Ao premer Atrás párase.</string>
     <string name="background_note_restricted">Se saes da app segue gravando, cunha notificación con «Gardar o clip». Algúns móbiles (Xiaomi, Huawei, Oppo…) pechan as apps para aforrar batería: preme o botón de abaixo e quítalle a restrición a Dashcams España.</string>
@@ -351,4 +351,6 @@
     <string name="report_note">Datos tomados do GPS e dos sensores do móbil: poden ter unha marxe de erro de varios metros e dalgún segundo. A hora é a do móbil. A forza do golpe é orientativa e depende de como estea suxeito o móbil.</string>
     <string name="report_generated">Xerado coa app Dashcams España (dashcams.es) o %s</string>
     <string name="report_page">Páxina %d</string>
+    <string name="settings_overlay_gforce">Forza G (arriba á esquerda)</string>
+    <string name="overlay_impact">GOLPE</string>
 </resources>
