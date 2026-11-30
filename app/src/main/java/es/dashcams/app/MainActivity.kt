@@ -1491,7 +1491,9 @@ class MainActivity : AppCompatActivity(),
             )
         }
 
-        binding.btnStartStop.setText(if (recording) R.string.stop else R.string.record)
+        // Grabando: cuadrado blanco (parar); parado: punto rojo (grabar)
+        binding.btnStartStop.setImageResource(if (recording) R.drawable.ic_stop else R.drawable.ic_rec)
+        binding.btnStartStop.contentDescription = getString(if (recording) R.string.stop else R.string.record)
         binding.darkText.text =
             getString(if (recording) R.string.dark_recording else R.string.dark_stopped)
     }
@@ -1585,15 +1587,25 @@ class MainActivity : AppCompatActivity(),
         }
     }
 
+    /**
+     * Separa los controles del agujero de la cámara frontal, pero solo si de verdad molesta:
+     * en horizontal suele quedar a media altura de un lado, donde no hay botones. Y el margen
+     * es el mismo a los dos lados, para que el kicker y GUARDAR queden en el centro de la pantalla.
+     */
     private fun keepControlsAwayFromNotch() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.controls) { view, insets ->
-            val cutout = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
-            view.updatePadding(
-                left = cutout.left,
-                top = cutout.top,
-                right = cutout.right,
-                bottom = cutout.bottom
-            )
+            val cutout = insets.displayCutout
+            val w = view.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+            val h = view.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+            var side = 0
+            cutout?.boundingRects?.forEach { r ->
+                // Arriba (marca, kicker, temperatura) o abajo (botones): ahí sí hay que apartarse
+                val inBars = r.top < h * BAR_ZONE || r.bottom > h * (1 - BAR_ZONE)
+                if (!inBars) return@forEach
+                side = maxOf(side, if (r.centerX() < w / 2) r.right else w - r.left)
+            }
+            val bars = insets.getInsets(WindowInsetsCompat.Type.displayCutout())
+            view.updatePadding(left = side, top = bars.top, right = side, bottom = bars.bottom)
             insets
         }
     }
@@ -1608,6 +1620,8 @@ class MainActivity : AppCompatActivity(),
 
     companion object {
         private const val KEY_SOUND = "sonido"
+        /** Franja de arriba y de abajo (en proporción de la altura) donde están los controles. */
+        private const val BAR_ZONE = 0.28f
         private const val KEY_BEEP = "pitido"
         private const val KEY_FIT = "encuadre_completo"
         private const val KEY_AUTO_DARK = "pantalla_negra_auto"

@@ -125,70 +125,73 @@
                 android:paddingBottom="8dp" />
         </FrameLayout>
 
-        <!-- ===== Abajo: botones ===== -->
-        <LinearLayout
+        <!-- ===== Abajo: iconos a la izquierda · GUARDAR en el centro exacto · Clips a la derecha ===== -->
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:paddingBottom="12dp">
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnStartStop"
-                style="@style/Dashcams.Pill"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/record"
-                android:textSize="14sp" />
+                android:layout_gravity="start|center_vertical"
+                android:orientation="horizontal">
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnSettings"
-                style="@style/Dashcams.Pill"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/settings"
-                android:textSize="14sp" />
+                <ImageButton
+                    android:id="@+id/btnSettings"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="@drawable/bg_pill_button"
+                    android:contentDescription="@string/settings"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_settings" />
 
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
+                <ImageButton
+                    android:id="@+id/btnDark"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_pill_button"
+                    android:contentDescription="@string/dark"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_moon" />
+
+                <ImageButton
+                    android:id="@+id/btnStartStop"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
+                    android:background="@drawable/bg_pill_button"
+                    android:contentDescription="@string/record"
+                    android:padding="12dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_rec" />
+            </LinearLayout>
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnSave"
                 style="@style/Dashcams.Cta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center"
                 android:minWidth="180dp"
                 android:text="@string/save"
                 android:textSize="22sp" />
-
-            <Space
-                android:layout_width="0dp"
-                android:layout_height="1dp"
-                android:layout_weight="1" />
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnClips"
                 style="@style/Dashcams.Pill"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_gravity="end|center_vertical"
                 android:text="@string/clips"
                 android:textSize="14sp" />
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/btnDark"
-                style="@style/Dashcams.Pill"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="@string/dark"
-                android:textSize="14sp" />
-        </LinearLayout>
+        </FrameLayout>
 
         <!-- ===== Protección contra toques: tapa los botones. Doble toque guarda, mantener pulsado
              desbloquea (se vuelve a bloquear sola a los 20 s sin tocar). ===== -->
