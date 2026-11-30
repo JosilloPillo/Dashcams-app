@@ -24,12 +24,16 @@ import kotlin.math.abs
  * Botón flotante con el escudo que aparece encima de otras apps mientras se graba en segundo plano.
  *  - Tocar: guarda un clip de evento.
  *  - Mantener pulsado: vuelve a la app.
- *  - Arrastrar: lo mueves donde no moleste (se recuerda la posición).
+ *  - Arrastrar: lo mueves donde no moleste (se recuerda la posición). Al arrastrar sale una X
+ *    abajo: si lo sueltas encima, el botón se quita (vuelve la próxima vez que salgas de la app).
  * Necesita el permiso "Mostrar sobre otras apps".
  */
 object FloatingButton {
 
     private var view: View? = null
+    /** La X de abajo para quitar el botón (solo se ve mientras se arrastra). */
+    private var target: View? = null
+    private var targetRing: GradientDrawable? = null
     private val handler = Handler(Looper.getMainLooper())
 
     fun canShow(context: Context): Boolean = Settings.canDrawOverlays(context)
@@ -85,6 +89,7 @@ object FloatingButton {
         var startY = 0
         var dragging = false
         var longPressed = false
+        var overTarget = false
         val longPress = Runnable {
             longPressed = true
             openApp(app)
@@ -108,6 +113,7 @@ object FloatingButton {
                     if (!dragging && (abs(dx) > slop || abs(dy) > slop)) {
                         dragging = true
                         handler.removeCallbacks(longPress)
+                        showTarget(app, wm)
                     }
                     if (dragging) {
                         params.x = startX + dx.toInt()
@@ -116,11 +122,28 @@ object FloatingButton {
                             wm.updateViewLayout(v, params)
                         } catch (ignored: Exception) {
                         }
+                        val near = isOverTarget(e.rawX, e.rawY, dp)
+                        if (near != overTarget) {
+                            overTarget = near
+                            highlightTarget(app, near, dp)
+                            v.animate().alpha(if (near) 0.6f else 1f).setDuration(120).start()
+                        }
                     }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     handler.removeCallbacks(longPress)
                     v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+                    if (dragging && overTarget && e.actionMasked == MotionEvent.ACTION_UP) {
+                        // Soltado encima de la X: se quita (la posición guardada no cambia)
+                        hideTarget(app)
+                        v.animate().scaleX(0f).scaleY(0f).alpha(0f).setDuration(180)
+                            .withEndAction { hide(app) }.start()
+                        Toast.makeText(app, app.getString(R.string.bubble_removed), Toast.LENGTH_SHORT).show()
+                        return@setOnTouchListener true
+                    }
+                    hideTarget(app)
+                    overTarget = false
+                    v.alpha = 1f
                     if (dragging) {
                         prefs.edit().putInt(KEY_X, params.x).putInt(KEY_Y, params.y).apply()
                     } else if (!longPressed && e.actionMasked == MotionEvent.ACTION_UP) {
@@ -140,6 +163,7 @@ object FloatingButton {
     }
 
     fun hide(context: Context) {
+        hideTarget(context)
         val v = view ?: return
         view = null
         handler.removeCallbacksAndMessages(null)
@@ -147,6 +171,88 @@ object FloatingButton {
             context.applicationContext.getSystemService(WindowManager::class.java)?.removeView(v)
         } catch (ignored: Exception) {
         }
+    }
+
+    /** Círculo con una X abajo en el centro de la pantalla, que entra desde abajo. */
+    private fun showTarget(app: Context, wm: WindowManager) {
+        if (target != null) return
+        val dp = app.resources.displayMetrics.density
+        val size = (64 * dp).toInt()
+        val ring = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(0xE612132A.toInt())
+            setStroke((2 * dp).toInt(), 0xCCFFFFFF.toInt())
+        }
+        val box = FrameLayout(app).apply {
+            background = ring
+            elevation = 6 * dp
+        }
+        val icon = ImageView(app).apply { setImageResource(R.drawable.ic_close) }
+        val pad = (18 * dp).toInt()
+        box.addView(icon, FrameLayout.LayoutParams(size - 2 * pad, size - 2 * pad, Gravity.CENTER))
+        val params = WindowManager.LayoutParams(
+            size, size, overlayType(),
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+            PixelFormat.TRANSLUCENT
+        ).apply {
+            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            y = (56 * dp).toInt()
+        }
+        try {
+            wm.addView(box, params)
+            target = box
+            targetRing = ring
+            box.alpha = 0f
+            box.translationY = 40 * dp
+            box.animate().alpha(1f).translationY(0f).setDuration(180).start()
+        } catch (e: Exception) {
+            target = null
+            targetRing = null
+        }
+    }
+
+    private fun hideTarget(context: Context) {
+        val t = target ?: return
+        target = null
+        targetRing = null
+        try {
+            context.applicationContext.getSystemService(WindowManager::class.java)?.removeView(t)
+        } catch (ignored: Exception) {
+        }
+    }
+
+    /** El dedo está cerca de la X (a menos de 80 dp de su centro). */
+    private fun isOverTarget(rawX: Float, rawY: Float, dp: Float): Boolean {
+        val t = target ?: return false
+        if (t.width == 0) return false
+        val loc = IntArray(2)
+        t.getLocationOnScreen(loc)
+        val cx = loc[0] + t.width / 2f
+        val cy = loc[1] + t.height / 2f
+        val dx = rawX - cx
+        val dy = rawY - cy
+        return dx * dx + dy * dy < (80 * dp) * (80 * dp)
+    }
+
+    /** Encima de la X: se agranda y se pone roja. */
+    private fun highlightTarget(context: Context, on: Boolean, dp: Float) {
+        val t = target ?: return
+        val ring = targetRing ?: return
+        if (on) {
+            ring.setColor(ContextCompat.getColor(context, R.color.rojo_rec))
+            ring.setStroke((2 * dp).toInt(), 0xFFFFFFFF.toInt())
+        } else {
+            ring.setColor(0xE612132A.toInt())
+            ring.setStroke((2 * dp).toInt(), 0xCCFFFFFF.toInt())
+        }
+        t.animate().scaleX(if (on) 1.25f else 1f).scaleY(if (on) 1.25f else 1f).setDuration(120).start()
+    }
+
+    private fun overlayType(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+    } else {
+        @Suppress("DEPRECATION")
+        WindowManager.LayoutParams.TYPE_PHONE
     }
 
     private fun save(context: Context, v: View, ring: GradientDrawable) {

@@ -375,4 +375,5 @@
     <string name="help">Ajuda</string>
     <string name="player_speed_help">Toca o arrossega a la gràfica per anar a aquest moment del vídeo. Les línies vermelles són cops detectats.</string>
     <string name="player_loop_short">Al bucle: s\'esborrarà sol. Protegeix-lo per conservar-lo.</string>
+    <string name="bubble_removed">Botó flotant tret. Tornarà la propera vegada que surtis de l\'app gravant (o desactiva\'l a Ajustos).</string>
 </resources>

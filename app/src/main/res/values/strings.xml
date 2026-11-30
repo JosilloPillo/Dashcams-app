@@ -376,4 +376,5 @@
     <string name="help">Ayuda</string>
     <string name="player_speed_help">Toca o arrastra en la gráfica para ir a ese momento del vídeo. Las líneas rojas son golpes detectados.</string>
     <string name="player_loop_short">En el bucle: se borrará solo. Protégelo para conservarlo.</string>
+    <string name="bubble_removed">Botón flotante quitado. Volverá la próxima vez que salgas de la app grabando (o apágalo en Ajustes).</string>
 </resources>
