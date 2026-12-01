@@ -175,9 +175,10 @@ class DashcamController(
     fun attachPreview(view: PreviewView, insideView: PreviewView? = null) {
         previewView = view
         insidePreviewView = insideView
-        view.display?.rotation?.let { targetRotation = it }
         preview?.setSurfaceProvider(view.surfaceProvider)
         insideView?.let { insidePreview?.setSurfaceProvider(it.surfaceProvider) }
+        // Si se ha dado la vuelta al móvil con otra pantalla abierta (Clips, Ajustes…), aquí se nota
+        view.display?.rotation?.let { updateRotation(it) }
     }
 
     /** Quita la imagen de la pantalla (la app pasa a segundo plano); la grabación sigue. */
@@ -643,11 +644,19 @@ class DashcamController(
         }
     }
 
-    /** El móvil se ha girado 180º (soporte del revés): los próximos tramos salen derechos. */
+    /**
+     * El móvil se ha girado 180º (horizontal hacia el otro lado). La imagen de la pantalla se gira al
+     * momento, pero el vídeo no: cambiar el giro sobre la marcha con los datos incrustados dejaba el
+     * vídeo del revés en algunos móviles. Se vuelve a abrir la cámara ya con el giro nuevo
+     * (corte de 1-2 s, solo cuando se le da la vuelta al móvil).
+     */
     fun updateRotation(rotation: Int) {
         targetRotation = rotation
-        videoCapture?.setTargetRotation(rotation)
         preview?.setTargetRotation(rotation)
+        val vc = videoCapture ?: return
+        if (vc.targetRotation == rotation) return
+        Reports.key("giro_pantalla", rotation.toString())
+        restartCamera()
     }
 
     fun startLoop() {
