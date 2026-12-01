@@ -58,36 +58,42 @@ jobs:
           N=${V%.0}
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "nombre=$N" >> "$GITHUB_OUTPUT"
-          echo "Versión: Alpha $N"
+          # Las 0.x son de prueba (Alpha); desde la 1.0 ya no llevan la etiqueta
+          if [[ "$V" == 0.* ]]; then
+            echo "etiqueta=Alpha $N" >> "$GITHUB_OUTPUT"; echo "archivo=DashcamsEspana-Alpha-$N" >> "$GITHUB_OUTPUT"; echo "tag=alpha-$V" >> "$GITHUB_OUTPUT"
+          else
+            echo "etiqueta=Versión $N" >> "$GITHUB_OUTPUT"; echo "archivo=DashcamsEspana-$N" >> "$GITHUB_OUTPUT"; echo "tag=v$V" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Versión: $N"
 
       - name: Renombrar el APK
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk "DashcamsEspana-Alpha-${{ steps.version.outputs.nombre }}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "${{ steps.version.outputs.archivo }}.apk"
           # Copia con nombre fijo para el enlace de "última versión", que no cambia nunca
           cp app/build/outputs/apk/debug/app-debug.apk DashcamsEspana.apk
 
       - name: Guardar el APK en la ejecución
         uses: actions/upload-artifact@v4
         with:
-          name: DashcamsEspana-Alpha-${{ steps.version.outputs.nombre }}
-          path: DashcamsEspana-Alpha-${{ steps.version.outputs.nombre }}.apk
+          name: ${{ steps.version.outputs.archivo }}
+          path: ${{ steps.version.outputs.archivo }}.apk
 
       # Una publicación por versión ("Alpha 0.5"). Si se vuelve a compilar la misma versión,
       # se sustituye el APK de esa misma publicación.
       - name: Publicar la versión (descarga directa del APK)
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: alpha-${{ steps.version.outputs.version }}
-          name: Alpha ${{ steps.version.outputs.nombre }}
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.etiqueta }}
           # Se marca como la última: así el enlace .../releases/latest siempre lleva a la más nueva
           # (GitHub ordena mal la lista: pone la 0.10 detrás de la 0.9.9).
           prerelease: false
           make_latest: true
           body: |
-            Dashcams España · Alpha ${{ steps.version.outputs.nombre }}
+            Dashcams España · ${{ steps.version.outputs.etiqueta }}
             Compilada automáticamente desde el commit ${{ github.sha }}.
             Descárgala desde el móvil e instálala encima de la versión anterior (no se pierden los clips).
             Enlace que siempre lleva a la última versión: https://github.com/${{ github.repository }}/releases/latest/download/DashcamsEspana.apk
           files: |
-            DashcamsEspana-Alpha-${{ steps.version.outputs.nombre }}.apk
+            ${{ steps.version.outputs.archivo }}.apk
             DashcamsEspana.apk
