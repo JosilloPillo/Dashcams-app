@@ -459,9 +459,9 @@
     <string name="guide_sky">Cielo ⅓</string>
     <string name="guide_horizon">Horizonte</string>
     <string name="guide_road">Carretera ⅔</string>
-    <string name="guide_hood">Un poco de capó abajo</string>
+    <string name="guide_hood">Capó</string>
     <string name="guide_close">Cerrar la guía</string>
-    <string name="guide_hint">Lleva el horizonte a la línea de puntos y endereza el móvil hasta que la línea se ponga verde.</string>
+    <string name="guide_hint">Lleva el horizonte a la franja verde y endereza el móvil. Si ves el capó, arrastra la línea amarilla hasta donde empieza.</string>
     <string name="guide_ok">¡Bien colocado! Ya puedes cerrar la guía.</string>
     <string name="guide_tips">Consejos</string>
     <string name="guide_tips_title">Consejos de montaje</string>
@@ -469,4 +469,9 @@
     <string name="guide_down">%1$s° hacia abajo</string>
     <string name="guide_up">%1$s° hacia arriba</string>
     <string name="guide_tips_text">• Pon el soporte detrás del retrovisor y dentro de la zona del limpiaparabrisas: no te tapa la vista y con lluvia se sigue viendo.\n\n• Que asome un poco de capó abajo: ayuda a calcular distancias al ver el vídeo.\n\n• Limpia el cristal por dentro: la grasa hace reflejos de noche y con el sol de cara.\n\n• Usa un soporte firme y que el móvil no toque el salpicadero: el vídeo vibra menos.\n\n• Sujeta bien el cable de carga para que no tire del móvil y lo tuerza.</string>
+    <string name="guide_hood_drag">Si ves el capó, arrastra esta línea hasta él</string>
+    <string name="guide_straighten">Endereza el móvil hasta que la línea quede recta.</string>
+    <string name="guide_tilt_down">Se ve mucho cielo: inclina el móvil un poco hacia abajo.</string>
+    <string name="guide_tilt_up">Se ve mucho capó o suelo: inclina el móvil un poco hacia arriba.</string>
+    <string name="guide_too_low">El móvil está muy bajo: se ve poca carretera aunque lo inclines. Si puedes, súbelo cerca del retrovisor.</string>
 </resources>

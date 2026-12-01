@@ -458,9 +458,9 @@
     <string name="guide_sky">Zerua ⅓</string>
     <string name="guide_horizon">Horizontea</string>
     <string name="guide_road">Errepidea ⅔</string>
-    <string name="guide_hood">Kapota pixka bat behean</string>
+    <string name="guide_hood">Kapota</string>
     <string name="guide_close">Gida itxi</string>
-    <string name="guide_hint">Eraman horizontea puntu-lerrora eta zuzendu mugikorra lerroa berde jarri arte.</string>
+    <string name="guide_hint">Eraman horizontea franja berdera eta zuzendu mugikorra. Kapota ikusten baduzu, arrastatu lerro horia hasten den lekura.</string>
     <string name="guide_ok">Ondo jarrita! Gida itxi dezakezu.</string>
     <string name="guide_tips">Aholkuak</string>
     <string name="guide_tips_title">Muntatzeko aholkuak</string>
@@ -468,4 +468,9 @@
     <string name="guide_down">%1$s° beherantz</string>
     <string name="guide_up">%1$s° gorantz</string>
     <string name="guide_tips_text">• Jarri euskarria atzera begiratzeko ispiluaren atzean eta garbigailuaren eremuan: ez dizu ikuspegia estaltzen eta euriarekin ere ikusten da.\n\n• Kapota pixka bat ager dadila behean: bideoan distantziak kalkulatzen laguntzen du.\n\n• Garbitu kristala barrutik: koipeak islak egiten ditu gauez eta eguzkia aurrez aurre dagoenean.\n\n• Erabili euskarri sendo bat eta mugikorrak ez dezala aginte-mahaia ukitu: bideoak gutxiago dardaratzen du.\n\n• Lotu ondo kargatzeko kablea, mugikorretik tira egin eta oker ez dezan.</string>
+    <string name="guide_hood_drag">Kapota ikusten baduzu, arrastatu lerro hau hara</string>
+    <string name="guide_straighten">Zuzendu mugikorra lerroa zuzen geratu arte.</string>
+    <string name="guide_tilt_down">Zeru asko ikusten da: makurtu mugikorra pixka bat beherantz.</string>
+    <string name="guide_tilt_up">Kapota edo lur asko ikusten da: makurtu mugikorra pixka bat gorantz.</string>
+    <string name="guide_too_low">Mugikorra beheegi dago: errepide gutxi ikusten da makurtuta ere. Ahal baduzu, igo ezazu ispiluaren ondora.</string>
 </resources>

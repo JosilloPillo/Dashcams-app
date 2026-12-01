@@ -1866,6 +1866,8 @@ class MainActivity : AppCompatActivity(),
 
     // ===== Guía de montaje =====
 
+    private var mountStatus: MountGuideView.Status? = null
+
     private val mountBack = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() = hideMountGuide()
     }
@@ -1883,8 +1885,9 @@ class MainActivity : AppCompatActivity(),
         val green = ContextCompat.getColor(this, R.color.verde_ok)
         val red = ContextCompat.getColor(this, R.color.rojo_rec)
         val es = Locale.forLanguageTag("es-ES")
-        var wasLevel = false
-        binding.mountGuideView.onAngles = { roll, pitchDown, rollOk, pitchOk ->
+        binding.mountGuideView.hoodDepression = prefs.getFloat(KEY_HOOD, Float.NaN)
+        binding.mountGuideView.onHoodChanged = { prefs.edit().putFloat(KEY_HOOD, it).apply() }
+        binding.mountGuideView.onAngles = { roll, pitchDown, rollOk, pitchOk, status ->
             binding.mountRoll.text = getString(R.string.guide_roll, String.format(es, "%.1f", kotlin.math.abs(roll)))
             binding.mountRoll.setTextColor(if (rollOk) green else red)
             binding.mountPitch.text = if (pitchDown >= 0f) {
@@ -1893,11 +1896,20 @@ class MainActivity : AppCompatActivity(),
                 getString(R.string.guide_up, String.format(es, "%.0f", -pitchDown))
             }
             binding.mountPitch.setTextColor(if (pitchOk) green else red)
-            val level = rollOk && pitchOk
-            if (level != wasLevel) {
-                wasLevel = level
-                binding.mountHint.setText(if (level) R.string.guide_ok else R.string.guide_hint)
-                if (level) binding.mountGuide.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+            if (status != mountStatus) {
+                mountStatus = status
+                binding.mountHint.setText(
+                    when (status) {
+                        MountGuideView.Status.OK -> R.string.guide_ok
+                        MountGuideView.Status.STRAIGHTEN -> R.string.guide_straighten
+                        MountGuideView.Status.TILT_DOWN -> R.string.guide_tilt_down
+                        MountGuideView.Status.TILT_UP -> R.string.guide_tilt_up
+                        MountGuideView.Status.TOO_LOW -> R.string.guide_too_low
+                    }
+                )
+                if (status == MountGuideView.Status.OK) {
+                    binding.mountGuide.performHapticFeedback(android.view.HapticFeedbackConstants.CONFIRM)
+                }
             }
         }
     }
@@ -1909,6 +1921,7 @@ class MainActivity : AppCompatActivity(),
         binding.controls.isVisible = false
         binding.mountGuide.isVisible = true
         binding.mountHint.setText(R.string.guide_hint)
+        mountStatus = null
         // Para que la línea caiga donde se ve el horizonte de verdad, según la lente y el zoom
         binding.previewView.post {
             val w = binding.previewView.width.toFloat()
@@ -2042,6 +2055,7 @@ class MainActivity : AppCompatActivity(),
         private const val KEY_OVERLAY_G = "datos_fuerza_g"
         private const val KEY_NIGHT = "modo_nocturno"
         private const val KEY_FOCUS = "enfoque_infinito"
+        private const val KEY_HOOD = "guia_capo_grados"
 
         /** La pantalla principal abierta (la usa Ajustes, que es otra pantalla). */
         var instance: MainActivity? = null

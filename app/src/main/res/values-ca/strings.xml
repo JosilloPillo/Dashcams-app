@@ -458,9 +458,9 @@
     <string name="guide_sky">Cel ⅓</string>
     <string name="guide_horizon">Horitzó</string>
     <string name="guide_road">Carretera ⅔</string>
-    <string name="guide_hood">Una mica de capó a baix</string>
+    <string name="guide_hood">Capó</string>
     <string name="guide_close">Tancar la guia</string>
-    <string name="guide_hint">Porta l’horitzó a la línia de punts i redreça el mòbil fins que la línia es posi verda.</string>
+    <string name="guide_hint">Porta l’horitzó a la franja verda i redreça el mòbil. Si veus el capó, arrossega la línia groga fins on comença.</string>
     <string name="guide_ok">Ben col·locat! Ja pots tancar la guia.</string>
     <string name="guide_tips">Consells</string>
     <string name="guide_tips_title">Consells de muntatge</string>
@@ -468,4 +468,9 @@
     <string name="guide_down">%1$s° cap avall</string>
     <string name="guide_up">%1$s° cap amunt</string>
     <string name="guide_tips_text">• Posa el suport darrere del retrovisor i dins de la zona de l’eixugaparabrises: no et tapa la vista i amb pluja s’hi continua veient.\n\n• Que es vegi una mica de capó a baix: ajuda a calcular distàncies en mirar el vídeo.\n\n• Neteja el vidre per dins: el greix fa reflexos de nit i amb el sol de cara.\n\n• Fes servir un suport ferm i que el mòbil no toqui el tauler: el vídeo vibra menys.\n\n• Subjecta bé el cable de càrrega perquè no estiri el mòbil i el torci.</string>
+    <string name="guide_hood_drag">Si veus el capó, arrossega aquesta línia fins a ell</string>
+    <string name="guide_straighten">Redreça el mòbil fins que la línia quedi recta.</string>
+    <string name="guide_tilt_down">Es veu molt cel: inclina el mòbil una mica cap avall.</string>
+    <string name="guide_tilt_up">Es veu molt capó o terra: inclina el mòbil una mica cap amunt.</string>
+    <string name="guide_too_low">El mòbil és massa baix: es veu poca carretera encara que l’inclinis. Si pots, puja’l a prop del retrovisor.</string>
 </resources>
