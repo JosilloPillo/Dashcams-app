@@ -29,8 +29,18 @@ class MountGuideView @JvmOverloads constructor(
     context: Context, attrs: AttributeSet? = null,
 ) : View(context, attrs), SensorEventListener {
 
-    /** Recibe la inclinación (grados, + a la derecha) y cuánto mira hacia abajo la cámara (grados). */
-    var onAngles: ((roll: Float, pitchDown: Float) -> Unit)? = null
+    /**
+     * Recibe la inclinación (grados), cuánto mira hacia abajo la cámara (grados), si está derecho
+     * y si el horizonte cae en la franja verde.
+     */
+    var onAngles: ((roll: Float, pitchDown: Float, rollOk: Boolean, horizonOk: Boolean) -> Unit)? = null
+
+    /** Campo de visión vertical de lo que se ve en pantalla (grados); lo calcula la cámara. */
+    var vfov = 50f
+        set(value) {
+            field = value.coerceIn(25f, 120f)
+            invalidate()
+        }
 
     private val manager = context.getSystemService(SensorManager::class.java)
     private val sensor: Sensor? = manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
@@ -65,8 +75,18 @@ class MountGuideView @JvmOverloads constructor(
         setShadowLayer(4f * density, 0f, 1f * density, 0x99000000.toInt())
     }
 
-    /** Está bien colocado: casi derecho y mirando un poco hacia abajo (horizonte a ⅓). */
-    val isLevel: Boolean get() = abs(roll) <= ROLL_OK && pitchDown in PITCH_MIN..PITCH_MAX
+    /** Dónde cae el horizonte, de 0 (arriba) a 1 (abajo de la pantalla). */
+    private val horizonFraction: Float
+        get() {
+            val tanHalf = tan(Math.toRadians(vfov / 2.0)).toFloat()
+            return 0.5f - tan(Math.toRadians(pitchDown.toDouble())).toFloat() / tanHalf * 0.5f
+        }
+
+    val rollOk: Boolean get() = abs(roll) <= ROLL_OK
+    val horizonOk: Boolean get() = horizonFraction in BAND_TOP..BAND_BOTTOM
+
+    /** Bien colocado: derecho y con el horizonte en la franja verde (un tercio de cielo, más o menos). */
+    val isLevel: Boolean get() = rollOk && horizonOk
 
     fun start() {
         hasGravity = false
@@ -96,7 +116,7 @@ class MountGuideView @JvmOverloads constructor(
         roll = Math.toDegrees(atan2(sx.toDouble(), sy.toDouble())).toFloat()
         // Pantalla hacia arriba (z > 0) = la cámara de atrás mira hacia abajo
         pitchDown = Math.toDegrees(atan2(sz.toDouble(), sy.toDouble())).toFloat()
-        onAngles?.invoke(roll, pitchDown)
+        onAngles?.invoke(roll, pitchDown, rollOk, horizonOk)
         invalidate()
     }
 
@@ -112,12 +132,11 @@ class MountGuideView @JvmOverloads constructor(
         canvas.drawLine(w / 3f, 0f, w / 3f, h, thin)
         canvas.drawLine(2 * w / 3f, 0f, 2 * w / 3f, h, thin)
         // Franja buena para el horizonte y su línea de puntos
-        val half = h * BAND
-        canvas.drawRect(0f, target - half, w, target + half, band)
+        canvas.drawRect(0f, h * BAND_TOP, w, h * BAND_BOTTOM, band)
         canvas.drawLine(0f, target, w, target, dashed)
         canvas.drawLine(0f, 2 * h / 3f, w, 2 * h / 3f, thin)
 
-        canvas.drawText(context.getString(R.string.guide_sky), pad, target - half - 10f * density, label)
+        canvas.drawText(context.getString(R.string.guide_sky), pad, h * BAND_TOP - 10f * density, label)
         canvas.drawText(context.getString(R.string.guide_horizon), pad, target + 6f * density - label.ascent() / 2, label)
         canvas.drawText(context.getString(R.string.guide_road), pad, 2 * h / 3f - 10f * density, label)
         label.textAlign = Paint.Align.RIGHT
@@ -126,9 +145,7 @@ class MountGuideView @JvmOverloads constructor(
 
         if (!hasGravity) return
         // Horizonte estimado: sube si la cámara mira hacia abajo y se gira con la inclinación
-        val tanHalf = tan(Math.toRadians(VFOV / 2.0)).toFloat()
-        val y = (h / 2f - tan(Math.toRadians(pitchDown.toDouble())).toFloat() / tanHalf * h / 2f)
-            .coerceIn(-h, 2 * h)
+        val y = (horizonFraction * h).coerceIn(-h, 2 * h)
         // Si el móvil gira a la izquierda, el paisaje se ve girado a la derecha
         val angle = Math.toRadians(roll.toDouble())
         val len = w * 0.22f
@@ -146,11 +163,9 @@ class MountGuideView @JvmOverloads constructor(
 
     companion object {
         const val ROLL_OK = 1.5f
-        /** Con ~50° de campo vertical, el horizonte queda a ⅓ con la cámara unos 9° hacia abajo. */
-        const val PITCH_MIN = 3f
-        const val PITCH_MAX = 15f
-        private const val VFOV = 50.0
-        private const val BAND = 0.07f
+        /** Franja buena para el horizonte: alrededor de ⅓ desde arriba, con margen. */
+        private const val BAND_TOP = 0.24f
+        private const val BAND_BOTTOM = 0.44f
         private const val SMOOTH = 0.85f
     }
 }

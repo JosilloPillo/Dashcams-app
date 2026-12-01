@@ -1884,9 +1884,7 @@ class MainActivity : AppCompatActivity(),
         val red = ContextCompat.getColor(this, R.color.rojo_rec)
         val es = Locale.forLanguageTag("es-ES")
         var wasLevel = false
-        binding.mountGuideView.onAngles = { roll, pitchDown ->
-            val rollOk = kotlin.math.abs(roll) <= MountGuideView.ROLL_OK
-            val pitchOk = pitchDown in MountGuideView.PITCH_MIN..MountGuideView.PITCH_MAX
+        binding.mountGuideView.onAngles = { roll, pitchDown, rollOk, pitchOk ->
             binding.mountRoll.text = getString(R.string.guide_roll, String.format(es, "%.1f", kotlin.math.abs(roll)))
             binding.mountRoll.setTextColor(if (rollOk) green else red)
             binding.mountPitch.text = if (pitchDown >= 0f) {
@@ -1911,6 +1909,12 @@ class MainActivity : AppCompatActivity(),
         binding.controls.isVisible = false
         binding.mountGuide.isVisible = true
         binding.mountHint.setText(R.string.guide_hint)
+        // Para que la línea caiga donde se ve el horizonte de verdad, según la lente y el zoom
+        binding.previewView.post {
+            val w = binding.previewView.width.toFloat()
+            val h = binding.previewView.height.toFloat()
+            if (w > 0 && h > 0) dashcam.verticalFov(w / h, !fitPreview)?.let { binding.mountGuideView.vfov = it }
+        }
         binding.mountGuideView.start()
         mountBack.isEnabled = true
     }

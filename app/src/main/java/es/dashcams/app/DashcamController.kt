@@ -583,6 +583,31 @@ class DashcamController(
             }
         }
 
+    /**
+     * Campo de visión vertical (grados) de lo que se ve en una vista de proporción [viewAspect]
+     * (ancho / alto), con la imagen recortada para llenarla ([fill]) o entera con bandas.
+     * null si el móvil no da los datos del sensor.
+     */
+    @OptIn(ExperimentalCamera2Interop::class)
+    fun verticalFov(viewAspect: Float, fill: Boolean): Float? {
+        val cam = currentCamera ?: return null
+        return try {
+            val info = Camera2CameraInfo.from(cam.cameraInfo)
+            val sensor = info.getCameraCharacteristic(CameraCharacteristics.SENSOR_INFO_PHYSICAL_SIZE) ?: return null
+            val focal = info.getCameraCharacteristic(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)
+                ?.minOrNull()?.takeIf { it > 0f } ?: return null
+            val zoom = cam.cameraInfo.zoomState.value?.zoomRatio ?: 1f
+            val long = maxOf(sensor.width, sensor.height)
+            val short = minOf(sensor.width, sensor.height)
+            // El vídeo es 16:9 (usa todo el ancho del sensor); en pantalla, rellenando, se recorta más
+            val videoSpan = minOf(long * 9f / 16f, short)
+            val span = if (fill && viewAspect > 16f / 9f) minOf(long / viewAspect, videoSpan) else videoSpan
+            Math.toDegrees(2.0 * kotlin.math.atan(span / (2.0 * focal * zoom))).toFloat()
+        } catch (e: Exception) {
+            null
+        }
+    }
+
     /** Si la cámara abierta deja fijar el enfoque a mano (las de foco fijo no). */
     @OptIn(ExperimentalCamera2Interop::class)
     fun canFixFocus(): Boolean {
