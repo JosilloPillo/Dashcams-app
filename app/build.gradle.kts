@@ -20,8 +20,8 @@ android {
         applicationId = "es.dashcams.app"
         minSdk = 26 // Android 8: la idea es usar móviles viejos
         targetSdk = 36 // Android 16: lo exige Google Play
-        versionCode = 66
-        versionName = "1.0.0"
+        versionCode = 67
+        versionName = "1.0.1"
 
         // Librerías nativas del control por voz: solo móviles ARM y el emulador del PC (x86_64)
         ndk {
@@ -107,6 +107,6 @@ dependencies {
     implementation("androidx.media3:media3-ui:1.4.1")
 
     // Control por voz sin internet (el modelo de español se descarga al activarlo)
-    implementation("com.alphacephei:vosk-android:0.3.47@aar")
-    implementation("net.java.dev.jna:jna:5.13.0@aar")
+    implementation("com.alphacephei:vosk-android:0.3.75@aar")
+    implementation("net.java.dev.jna:jna:5.19.1@aar")
 }

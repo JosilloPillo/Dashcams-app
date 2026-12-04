@@ -66,6 +66,9 @@ jobs:
           fi
           echo "Versión: $N"
 
+      - name: Comprobar alineación de 16 KB de las librerías nativas
+        run: python3 tools/check_16kb.py app/build/outputs/apk/debug/app-debug.apk $(ls app/build/outputs/bundle/release/*.aab 2>/dev/null)
+
       - name: Renombrar el APK
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk "${{ steps.version.outputs.archivo }}.apk"
