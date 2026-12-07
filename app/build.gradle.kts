@@ -20,8 +20,8 @@ android {
         applicationId = "es.dashcams.app"
         minSdk = 26 // Android 8: la idea es usar móviles viejos
         targetSdk = 36 // Android 16: lo exige Google Play
-        versionCode = 67
-        versionName = "1.0.1"
+        versionCode = 68
+        versionName = "1.0.2"
 
         // Librerías nativas del control por voz: solo móviles ARM y el emulador del PC (x86_64)
         ndk {
@@ -58,7 +58,9 @@ android {
         }
         release {
             signingConfig = signingConfigs.findByName("release")
-            isMinifyEnabled = false
+            // R8: optimiza y ofusca el código (Play lo pide) y quita recursos que no se usan
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
